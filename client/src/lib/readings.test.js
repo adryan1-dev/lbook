@@ -64,13 +64,13 @@ describe("sortForShelf", () => {
     reading({ id: 5, status: "lido", title: "Dezembro", finishedAt: "2025-12-20" }),
   ];
 
-  it("orders Lido from the first finished to the last, undated at the end", () => {
+  it("orders Lido from the last finished to the first, undated at the end", () => {
     expect(sortForShelf(readings, "lido").map((item) => item.title)).toEqual([
-      "Dezembro",
-      "Janeiro",
       "Março",
-      "Sem data antigo",
+      "Janeiro",
+      "Dezembro",
       "Sem data novo",
+      "Sem data antigo",
     ]);
   });
 

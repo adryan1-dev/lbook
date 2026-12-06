@@ -176,8 +176,8 @@ export function formatFinishedAt(value) {
 }
 
 /**
- * Na aba Lido, da primeira leitura terminada à última.
- * Sem data vão para o fim, na ordem em que foram cadastradas.
+ * Na aba Lido, da última leitura terminada à primeira.
+ * Sem data vão para o fim, as cadastradas por último primeiro.
  * As outras abas mantêm a ordem recebida.
  */
 export function sortForShelf(readings, statusFilter) {
@@ -188,7 +188,7 @@ export function sortForShelf(readings, statusFilter) {
     const dateA = a.finishedAt;
     const dateB = b.finishedAt;
     if (dateA && dateB && dateA !== dateB) {
-      return dateA < dateB ? -1 : 1;
+      return dateA > dateB ? -1 : 1;
     }
     if (dateA && !dateB) {
       return -1;
@@ -196,7 +196,7 @@ export function sortForShelf(readings, statusFilter) {
     if (!dateA && dateB) {
       return 1;
     }
-    return a.id - b.id;
+    return b.id - a.id;
   });
 }
 
