@@ -4,6 +4,7 @@ import { readingsForShare } from "../lib/lists";
 import { toReading } from "../lib/readings";
 import ListIndex from "./ListIndex";
 import { Footer, Logo, Thiing } from "./ui";
+import { DrawnRule } from "./motion/Reveal";
 
 function ShareSection({ title, readings }) {
   if (readings.length === 0) {
@@ -12,12 +13,13 @@ function ShareSection({ title, readings }) {
 
   return (
     <section className="mt-12">
-      <h2 className="border-b-2 border-ink-900 pb-2 font-display text-2xl font-semibold text-ink-900">
+      <h2 className="pb-2 font-display text-2xl font-semibold text-ink-900">
         {title}
         <sup className="ml-1 text-sm font-medium tabular-nums text-berry-600">
           {readings.length}
         </sup>
       </h2>
+      <DrawnRule className="h-0.5 bg-ink-900 print:transform-none!" />
       <ListIndex readings={readings} />
     </section>
   );

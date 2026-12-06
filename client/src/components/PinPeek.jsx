@@ -1,9 +1,19 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { AnimatePresence, m } from "motion/react";
+import { spring } from "../lib/motion";
 import { averageOf, labelOfStatus, statusAllowsRatings } from "../lib/readings";
 import { ChevronLeft, ChevronRight, Star } from "./icons";
 
+const SLIDE = {
+  enter: (direction) => ({ opacity: 0, x: direction * 24 }),
+  center: { opacity: 1, x: 0, transition: spring.snappy },
+  exit: (direction) => ({ opacity: 0, x: direction * -24, transition: { duration: 0.16 } }),
+};
+
 function PinPeek({ cluster, index, onIndexChange, onOpenReading }) {
   const touchX = useRef(null);
+  // Lado para onde o carrossel anda: a próxima capa chega pela direita.
+  const [direction, setDirection] = useState(1);
   const reading = cluster.readings[index];
   if (!reading) {
     return null;
@@ -18,6 +28,7 @@ function PinPeek({ cluster, index, onIndexChange, onOpenReading }) {
     statusAllowsRatings(reading.status) && averageOf(reading.ratings);
 
   const go = (delta) => {
+    setDirection(delta);
     onIndexChange((index + delta + total) % total);
   };
 
@@ -44,6 +55,15 @@ function PinPeek({ cluster, index, onIndexChange, onOpenReading }) {
       </p>
 
       <div className="relative mt-2">
+        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+        <m.div
+          key={reading.id}
+          custom={direction}
+          variants={SLIDE}
+          initial="enter"
+          animate="center"
+          exit="exit"
+        >
         <button
           type="button"
           onClick={() => onOpenReading(reading)}
@@ -92,6 +112,8 @@ function PinPeek({ cluster, index, onIndexChange, onOpenReading }) {
             </span>
           </span>
         </button>
+        </m.div>
+        </AnimatePresence>
       </div>
 
       {hasCarousel ? (

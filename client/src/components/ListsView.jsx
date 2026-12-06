@@ -8,15 +8,17 @@ import { usesSupabase } from "../lib/store";
 import ListIndex from "./ListIndex";
 import { Copy, Link, LinkOff, Printer } from "./icons";
 import { buttonClass, Thiing } from "./ui";
+import CountUp from "./motion/CountUp";
+import { DrawnRule, Reveal } from "./motion/Reveal";
 
 function ListSection({ title, readings, onCopy, copied }) {
   return (
     <section>
-      <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-ink-900 pb-2">
+      <div className="flex flex-wrap items-end justify-between gap-2 pb-2">
         <h2 className="font-display text-2xl font-semibold text-ink-900">
           {title}
           <sup className="ml-1 font-display text-sm font-medium tabular-nums text-berry-600">
-            {readings.length}
+            <CountUp value={readings.length} duration={0.6} />
           </sup>
         </h2>
         <button
@@ -29,6 +31,7 @@ function ListSection({ title, readings, onCopy, copied }) {
           {copied === title ? "Copiado" : "Copiar"}
         </button>
       </div>
+      <DrawnRule className="h-0.5 bg-ink-900 print:transform-none!" />
 
       {readings.length === 0 ? (
         <p className="py-6 font-display text-lg italic text-ink-500">Nenhuma leitura nesta lista.</p>
@@ -102,7 +105,7 @@ function ListsView({ readings, shareLink, onSaveLink, onRevokeLink }) {
       </div>
 
       {usesSupabase ? (
-        <section className="flex flex-col gap-6 rounded-xl bg-sand-100 p-6 sm:flex-row sm:p-8 print:hidden">
+        <Reveal as="section" className="flex flex-col gap-6 rounded-xl bg-sand-100 p-6 sm:flex-row sm:p-8 print:hidden">
           <Thiing name="envelope" className="mx-auto size-24 shrink-0 sm:mx-0" />
           <div className="min-w-0 flex-1">
           <h2 className="text-center font-display text-2xl font-semibold text-ink-900 sm:text-left">
@@ -211,7 +214,7 @@ function ListsView({ readings, shareLink, onSaveLink, onRevokeLink }) {
             <p className="mt-3 truncate font-mono text-xs text-ink-500">{publicUrl}</p>
           ) : null}
           </div>
-        </section>
+        </Reveal>
       ) : null}
     </div>
   );

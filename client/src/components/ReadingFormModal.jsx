@@ -11,7 +11,10 @@ import {
   todayIso,
 } from "../lib/readings";
 import { COUNTRIES } from "../lib/countries";
+import { AnimatePresence } from "motion/react";
 import ConfirmDialog from "./ConfirmDialog";
+import CountUp from "./motion/CountUp";
+import { Collapse } from "./motion/Reveal";
 import Modal from "./Modal";
 import ReadingProgress from "./ReadingProgress";
 import StarRating from "./StarRating";
@@ -198,7 +201,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
             </select>
           </label>
 
-          {status === "lido" ? (
+          <Collapse show={status === "lido"}>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-ink-900">
                 Terminei em
@@ -215,7 +218,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
                 A aba Lido segue esta data, da primeira leitura à última.
               </span>
             </label>
-          ) : null}
+          </Collapse>
 
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold text-ink-900">
@@ -239,7 +242,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
             </span>
           </label>
 
-          {showsProgress ? (
+          <Collapse show={showsProgress}>
             <div className="grid grid-cols-2 gap-3">
               <SectionRule className="col-span-2 mt-2">Progresso</SectionRule>
               <label className="flex flex-col gap-1.5">
@@ -283,7 +286,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
                 </p>
               )}
             </div>
-          ) : null}
+          </Collapse>
 
           <SectionRule className="mt-2">Capa</SectionRule>
           <label className="flex flex-col gap-1.5">
@@ -304,8 +307,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
           </label>
 
           <SectionRule className="mt-2">Notas</SectionRule>
-          {allowsRatings ? (
-            <>
+          <Collapse show={allowsRatings} className="flex flex-col gap-5">
               <div className="flex flex-col divide-y divide-ink-900/10">
                 {RATING_CATEGORIES.map((category) => (
                   <StarRating
@@ -323,15 +325,15 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
                   Média da leitura
                 </span>
                 <span className="font-display text-3xl font-semibold tabular-nums text-berry-600">
-                  {average ?? "—"}
+                  <CountUp value={average} decimals={1} duration={0.5} />
                 </span>
               </p>
-            </>
-          ) : (
+          </Collapse>
+          <Collapse show={!allowsRatings}>
             <p className="text-sm text-ink-500">
               Notas ficam disponíveis quando o status for Lendo ou Lido.
             </p>
-          )}
+          </Collapse>
 
           <SectionRule className="mt-2">Resenha</SectionRule>
           <label className="flex flex-col gap-1.5">
@@ -380,6 +382,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
         </form>
       </Modal>
 
+      <AnimatePresence>
       {confirmingDiscard ? (
         <ConfirmDialog
           title="Descartar as alterações?"
@@ -389,6 +392,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
           onCancel={() => setConfirmingDiscard(false)}
         />
       ) : null}
+      </AnimatePresence>
     </>
   );
 }

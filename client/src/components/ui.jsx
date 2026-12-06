@@ -1,7 +1,8 @@
+import { DrawnRule } from "./motion/Reveal";
 // Peças visuais compartilhadas: um lugar só para botão, campo e ilustração.
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition duration-150 ease-out active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60";
+  "group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition duration-150 ease-out active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60";
 
 export const buttonClass = {
   primary: `${base} bg-navy-600 text-paper-50 shadow-[inset_0_-2px_0_rgb(0_0_0/18%)] hover:bg-navy-700`,
@@ -23,7 +24,7 @@ export function SectionRule({ children, className = "" }) {
       <span className="font-display text-base italic text-berry-600">
         {children}
       </span>
-      <span aria-hidden="true" className="h-px flex-1 bg-ink-900/12" />
+      <DrawnRule className="h-px flex-1 bg-ink-900/12" delay={0.1} />
     </div>
   );
 }

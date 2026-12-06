@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { AnimatePresence, m } from "motion/react";
 import {
   createReading,
   deleteReading,
@@ -33,6 +34,21 @@ import Shelf from "./components/Shelf";
 import StatusTabs from "./components/StatusTabs";
 import { Refresh } from "./components/icons";
 import { buttonClass, Footer } from "./components/ui";
+import { spring } from "./lib/motion";
+
+function ShelfSkeleton() {
+  return (
+    <div aria-hidden="true" className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4 xl:grid-cols-5">
+      {Array.from({ length: 5 }, (_, index) => (
+        <div key={index} className={index > 1 ? "hidden sm:block" : undefined}>
+          <div className="lb-shimmer aspect-2/3 rounded-l-[3px] rounded-r-(--radius-book) bg-paper-200/70" />
+          <div className="lb-shimmer mt-4 h-3.5 w-3/4 rounded bg-paper-200/70" />
+          <div className="lb-shimmer mt-2 h-3 w-1/2 rounded bg-paper-200/60" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const MapView = lazy(() => import("./components/MapView"));
 
@@ -61,6 +77,8 @@ function App() {
   const selectedReading = readings.find((item) => item.id === selectedId);
   const statusCounts = countByStatus(readings);
   const hasSearch = Boolean(searchQuery.trim());
+  // Só a primeira carga mostra o esqueleto; recarregar mantém a estante na tela.
+  const showSkeleton = loading && readings.length === 0 && !loadError;
   const byStatus = filterByStatus(readings, statusFilter);
   const visibleReadings = sortForShelf(
     filterBySearch(byStatus, searchQuery),
@@ -194,8 +212,8 @@ function App() {
   if (usesSupabase) {
     if (authLoading) {
       return (
-        <div className="flex min-h-dvh items-center justify-center font-display text-lg italic text-ink-500">
-          Abrindo…
+        <div className="flex min-h-dvh items-center justify-center">
+          <img src="/lbook-icon.svg" alt="Abrindo…" width="136" height="145" className="lb-float h-14 w-auto" />
         </div>
       );
     }
@@ -237,19 +255,36 @@ function App() {
           {feedback}
         </p>
 
-        {feedback && view !== "listas" ? (
-          <p
-            aria-hidden="true"
-            className="lb-panel mb-6 rounded-lg border border-sand-300 bg-sand-100 px-4 py-3 text-sm text-ink-700"
-          >
-            {feedback}
-          </p>
-        ) : null}
+        <AnimatePresence initial={false}>
+          {feedback && view !== "listas" ? (
+            <m.div
+              key={feedback}
+              aria-hidden="true"
+              initial={{ opacity: 0, y: -10, height: 0, marginBottom: 0 }}
+              animate={{ opacity: 1, y: 0, height: "auto", marginBottom: 24 }}
+              exit={{ opacity: 0, y: -6, height: 0, marginBottom: 0 }}
+              transition={spring.snappy}
+              className="overflow-hidden"
+            >
+              <p className="rounded-lg border border-sand-300 bg-sand-100 px-4 py-3 text-sm text-ink-700">
+                {feedback}
+              </p>
+            </m.div>
+          ) : null}
+        </AnimatePresence>
 
-        {loading ? (
-          <p className="py-16 text-center font-display text-lg italic text-ink-500">
-            Abrindo sua estante…
-          </p>
+        <AnimatePresence mode="wait" initial={false}>
+        <m.div
+          key={showSkeleton ? "loading" : loadError ? "error" : view}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0, transition: spring.soft }}
+          exit={{ opacity: 0, y: -6, transition: { duration: 0.14 } }}
+        >
+        {showSkeleton ? (
+          <>
+            <p className="sr-only">Abrindo sua estante…</p>
+            <ShelfSkeleton />
+          </>
         ) : loadError ? (
           <div className="border-y border-danger-500/25 px-6 py-12 text-center">
             <p className="font-display text-lg font-semibold text-ink-900">
@@ -329,12 +364,16 @@ function App() {
             />
           </div>
         )}
+        </m.div>
+        </AnimatePresence>
       </main>
 
       <Footer />
 
+      <AnimatePresence>
       {selectedReading ? (
         <ReadingDetailModal
+          key={selectedReading.id}
           reading={selectedReading}
           onEdit={(reading) => {
             setSelectedId(null);
@@ -345,17 +384,23 @@ function App() {
           onClose={() => setSelectedId(null)}
         />
       ) : null}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {formTarget ? (
         <ReadingFormModal
+          key={formTarget.reading?.id ?? "new"}
           reading={formTarget.reading}
           onSubmit={handleSubmit}
           onClose={() => setFormTarget(null)}
         />
       ) : null}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {pendingDelete ? (
         <ConfirmDialog
+          key="confirm-delete"
           title="Remover esta leitura?"
           description={`“${pendingDelete.title}” sai da estante junto com as notas e a resenha. Não dá para desfazer.`}
           confirmLabel="Excluir"
@@ -365,6 +410,7 @@ function App() {
           onCancel={() => setPendingDelete(null)}
         />
       ) : null}
+      </AnimatePresence>
     </div>
   );
 }

@@ -1,7 +1,16 @@
 import { useId, useState } from "react";
+import { m } from "motion/react";
 import { useAuth } from "../lib/auth";
+import { rise, spring } from "../lib/motion";
+import { Collapse } from "./motion/Reveal";
 import PasswordField from "./PasswordField";
 import { buttonClass, fieldClass as fieldClassName, Footer, Logo, Thiing } from "./ui";
+
+const INTRO = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } } };
+const SHELF = {
+  hidden: { opacity: 0, y: 24, rotate: -6 },
+  show: { opacity: 1, y: 0, rotate: 0, transition: { ...spring.soft, delay: 0.1 } },
+};
 
 function AuthScreen() {
   const titleId = useId();
@@ -60,22 +69,42 @@ function AuthScreen() {
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-16">
-        <section className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <Logo className="h-12 w-auto sm:h-14" />
-          <p className="mt-8 max-w-md font-display text-3xl/tight font-semibold text-balance text-ink-900 sm:text-5xl/[1.05]">
+        <m.section
+          variants={INTRO}
+          initial="hidden"
+          animate="show"
+          className="flex flex-col items-center text-center lg:items-start lg:text-left"
+        >
+          <m.span variants={rise} className="inline-flex">
+            <Logo className="h-12 w-auto sm:h-14" />
+          </m.span>
+          <m.p variants={rise} className="mt-8 max-w-md font-display text-3xl/tight font-semibold text-balance text-ink-900 sm:text-5xl/[1.05]">
             Um caderno para tudo o que você <em className="text-berry-600">tem, quer, lê</em> e já leu.
-          </p>
-          <p className="mt-4 max-w-sm text-[0.9375rem] text-ink-500">
+          </m.p>
+          <m.p variants={rise} className="mt-4 max-w-sm text-[0.9375rem] text-ink-500">
             Catalogue as leituras, dê notas ao enredo, aos personagens, à edição e ao final, e escreva o que ficou.
-          </p>
-          <Thiing name="bookcase" className="mt-8 hidden size-44 drop-shadow-[0_18px_18px_rgb(28_42_66/16%)] lg:block" />
-        </section>
+          </m.p>
+          <m.span variants={SHELF} className="mt-8 hidden origin-bottom lg:block">
+            <Thiing name="bookcase" className="lb-float size-44 drop-shadow-[0_18px_18px_rgb(28_42_66/16%)]" />
+          </m.span>
+        </m.section>
 
-      <div className="lb-panel w-full max-w-md justify-self-center rounded-xl border border-ink-900/10 bg-paper-50 p-6 shadow-panel sm:p-8 lg:justify-self-end">
-        <h1 id={titleId} className="font-display text-3xl font-semibold text-ink-900">
-          {titles[mode]}
-        </h1>
-        <p className="mt-2 text-sm text-ink-500">{subtitles[mode]}</p>
+      <m.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...spring.soft, delay: 0.2 }}
+        className="w-full max-w-md justify-self-center rounded-xl border border-ink-900/10 bg-paper-50 p-6 shadow-panel sm:p-8 lg:justify-self-end">
+        <m.div
+          key={mode}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={spring.snappy}
+        >
+          <h1 id={titleId} className="font-display text-3xl font-semibold text-ink-900">
+            {titles[mode]}
+          </h1>
+          <p className="mt-2 text-sm text-ink-500">{subtitles[mode]}</p>
+        </m.div>
 
         <form
           onSubmit={handleSubmit}
@@ -112,7 +141,7 @@ function AuthScreen() {
             </label>
           )}
 
-          {mode === "signUp" ? (
+          <Collapse show={mode === "signUp"} gap="1rem">
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-ink-900">
                 Nome de usuário
@@ -133,9 +162,9 @@ function AuthScreen() {
                 3–20 caracteres: letras, números e underline. Precisa ser único.
               </span>
             </label>
-          ) : null}
+          </Collapse>
 
-          {mode !== "reset" ? (
+          <Collapse show={mode !== "reset"} gap="1rem">
             <PasswordField
               label="Senha"
               name="password"
@@ -144,9 +173,9 @@ function AuthScreen() {
               autoComplete={mode === "signIn" ? "current-password" : "new-password"}
               className={fieldClassName}
             />
-          ) : null}
+          </Collapse>
 
-          {mode === "signUp" ? (
+          <Collapse show={mode === "signUp"} gap="1rem">
             <PasswordField
               label="Confirmar senha"
               name="passwordConfirm"
@@ -155,19 +184,19 @@ function AuthScreen() {
               autoComplete="new-password"
               className={fieldClassName}
             />
-          ) : null}
+          </Collapse>
 
-          {error ? (
+          <Collapse show={Boolean(error)} gap="1rem">
             <p role="alert" className="rounded-lg border border-danger-500/25 bg-danger-500/8 px-4 py-3 text-sm text-danger-600">
               {error}
             </p>
-          ) : null}
+          </Collapse>
 
-          {message ? (
+          <Collapse show={Boolean(message)} gap="1rem">
             <p role="status" className="rounded-lg border border-sand-300 bg-sand-100 px-4 py-3 text-sm text-ink-700">
               {message}
             </p>
-          ) : null}
+          </Collapse>
 
           <button
             type="submit"
@@ -224,7 +253,7 @@ function AuthScreen() {
             </button>
           )}
         </div>
-      </div>
+      </m.div>
       </div>
       <Footer />
     </div>

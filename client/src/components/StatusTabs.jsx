@@ -1,4 +1,8 @@
+import { useId } from "react";
+import { LayoutGroup, m } from "motion/react";
 import { READING_STATUSES } from "../lib/readings";
+import { spring } from "../lib/motion";
+import CountUp from "./motion/CountUp";
 
 /** Minha biblioteca = o que já está na conta; Quero comprar fica na aba própria. */
 const FILTERS = [
@@ -7,7 +11,9 @@ const FILTERS = [
 ];
 
 function StatusTabs({ active, counts, onChange }) {
+  const group = useId();
   return (
+    <LayoutGroup id={group}>
     <div
       role="tablist"
       aria-label="Filtrar por status"
@@ -24,10 +30,8 @@ function StatusTabs({ active, counts, onChange }) {
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(filter.value)}
-            className={`relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[0.9375rem] font-semibold transition-colors duration-150 ease-out after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:transition-colors after:duration-150 ${
-              selected
-                ? "text-ink-900 after:bg-berry-600"
-                : "text-ink-500 after:bg-transparent hover:text-ink-900"
+            className={`relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[0.9375rem] font-semibold transition-colors duration-200 ease-out ${
+              selected ? "text-ink-900" : "text-ink-500 hover:text-ink-900"
             }`}
           >
             {filter.label}
@@ -36,12 +40,20 @@ function StatusTabs({ active, counts, onChange }) {
                 selected ? "text-berry-600" : "text-ink-400"
               }`}
             >
-              {count}
+              <CountUp value={count} duration={0.6} />
             </sup>
+            {selected ? (
+              <m.span
+                layoutId="tab-underline"
+                transition={spring.snappy}
+                className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-berry-600"
+              />
+            ) : null}
           </button>
         );
       })}
     </div>
+    </LayoutGroup>
   );
 }
 
