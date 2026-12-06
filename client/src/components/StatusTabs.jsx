@@ -11,7 +11,7 @@ function StatusTabs({ active, counts, onChange }) {
     <div
       role="tablist"
       aria-label="Filtrar por status"
-      className="flex gap-2 overflow-x-auto pb-1"
+      className="-mx-4 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
     >
       {FILTERS.map((filter) => {
         const selected = active === filter.value;
@@ -24,20 +24,20 @@ function StatusTabs({ active, counts, onChange }) {
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(filter.value)}
-            className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold transition duration-150 ease-out ${
+            className={`relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[0.9375rem] font-semibold transition-colors duration-150 ease-out after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:transition-colors after:duration-150 ${
               selected
-                ? "bg-mist-700 text-white"
-                : "bg-white text-ink-700 ring-1 ring-mist-200 hover:bg-mist-100"
+                ? "text-ink-900 after:bg-berry-600"
+                : "text-ink-500 after:bg-transparent hover:text-ink-900"
             }`}
           >
             {filter.label}
-            <span
-              className={`ml-1.5 tabular-nums ${
-                selected ? "text-white/80" : "text-ink-500"
+            <sup
+              className={`ml-0.5 -translate-y-0.5 font-display text-xs tabular-nums ${
+                selected ? "text-berry-600" : "text-ink-400"
               }`}
             >
-              ({count})
-            </span>
+              {count}
+            </sup>
           </button>
         );
       })}

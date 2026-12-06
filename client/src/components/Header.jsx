@@ -1,4 +1,5 @@
-import { BookPlus, ClipboardList, LogOut, Map } from "./icons";
+import { BookPlus, LogOut } from "./icons";
+import { buttonClass, Logo } from "./ui";
 
 function NavLink({ href, current, onClick, children }) {
   return (
@@ -9,16 +10,24 @@ function NavLink({ href, current, onClick, children }) {
         event.preventDefault();
         onClick();
       }}
-      className={`rounded-full px-3 py-2 text-sm font-semibold transition duration-150 ease-out ${
+      className={`relative inline-flex min-h-11 items-center px-1 text-[0.9375rem] font-semibold transition-colors duration-150 ease-out after:absolute after:inset-x-1 after:bottom-1.5 after:h-0.5 after:rounded-full after:transition-transform after:duration-200 after:ease-out ${
         current
-          ? "bg-mist-700 text-white"
-          : "text-ink-700 hover:bg-mist-100"
+          ? "text-ink-900 after:scale-x-100 after:bg-berry-600"
+          : "text-ink-500 after:scale-x-0 after:bg-ink-900/30 hover:text-ink-900 hover:after:scale-x-100"
       }`}
     >
       {children}
     </a>
   );
 }
+
+const TITLES = { mapa: "Mapa", listas: "Listas", estante: "Estante" };
+
+const KICKERS = {
+  estante: "Tudo o que você tem, quer, lê e já leu.",
+  mapa: "De onde vêm as suas leituras.",
+  listas: "Para levar à livraria ou mandar para alguém.",
+};
 
 function Header({
   count,
@@ -30,93 +39,110 @@ function Header({
   onSignOut,
   onNewReading,
 }) {
-  const title =
-    view === "mapa" ? "Mapa" : view === "listas" ? "Listas" : "Estante";
+  const title = TITLES[view] ?? "Estante";
+
+  const nav = (
+    <>
+      <NavLink href="/" current={view === "estante"} onClick={onGoEstante}>
+        Estante
+      </NavLink>
+      <NavLink href="/mapa" current={view === "mapa"} onClick={onGoMapa}>
+        Mapa
+      </NavLink>
+      <NavLink href="/listas" current={view === "listas"} onClick={onGoListas}>
+        Listas
+      </NavLink>
+    </>
+  );
 
   return (
-    <header className="sticky top-0 z-10 border-b border-mist-200 bg-mist-50/85 backdrop-blur-sm print:relative print:bg-white">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-        <div className="min-w-0">
-          <p className="font-display text-xs font-semibold tracking-[0.22em] text-blush-600 uppercase">
-            Lbook
-          </p>
-          <h1 className="flex items-baseline gap-2 font-display text-xl/tight font-semibold text-ink-900">
-            {title}
-            {view === "estante" && count > 0 ? (
-              <span className="text-sm font-medium tabular-nums text-ink-500">
-                {count}
-              </span>
-            ) : null}
-          </h1>
-          {username ? (
-            <p className="mt-0.5 truncate text-xs text-ink-500">{username}</p>
-          ) : null}
-        </div>
+    <>
+      <header className="sticky top-0 z-10 border-b border-ink-900/10 bg-paper-50 print:relative">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2 sm:px-6">
+          <a
+            href="/"
+            onClick={(event) => {
+              event.preventDefault();
+              onGoEstante();
+            }}
+            className="inline-flex min-h-11 shrink-0 items-center"
+          >
+            <Logo className="h-7 w-auto sm:h-8" />
+          </a>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
           <nav
             aria-label="Áreas da estante"
-            className="hidden items-center gap-1 sm:flex print:hidden"
+            className="ml-4 hidden items-center gap-5 sm:flex print:hidden"
           >
-            <NavLink href="/" current={view === "estante"} onClick={onGoEstante}>
-              Estante
-            </NavLink>
-            <NavLink href="/mapa" current={view === "mapa"} onClick={onGoMapa}>
-              Mapa
-            </NavLink>
-            <NavLink
-              href="/listas"
-              current={view === "listas"}
-              onClick={onGoListas}
-            >
-              Listas
-            </NavLink>
+            {nav}
           </nav>
 
-          {onSignOut ? (
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 rounded-full border border-mist-200 px-3 py-2 text-sm font-semibold text-ink-700 transition duration-150 ease-out hover:bg-mist-100 print:hidden"
-            >
-              <LogOut className="size-4" />
-              Sair
-            </button>
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 print:hidden">
+            {onSignOut ? (
+              <button
+                type="button"
+                onClick={onSignOut}
+                className={`${buttonClass.ghost} px-3`}
+              >
+                <LogOut className="size-4" />
+                Sair
+              </button>
+            ) : null}
+            {view === "estante" ? (
+              <span className="hidden sm:block">
+                <button
+                  type="button"
+                  onClick={onNewReading}
+                  className={buttonClass.primary}
+                >
+                  <BookPlus className="size-4" />
+                  Adicionar à estante
+                </button>
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <nav
+          aria-label="Áreas da estante"
+          className="flex justify-center gap-6 border-t border-ink-900/5 px-4 sm:hidden print:hidden"
+        >
+          {nav}
+        </nav>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-4 pt-8 text-center sm:px-6 sm:pt-12 sm:text-left">
+        {username ? (
+          <p className="text-sm text-ink-500">
+            Caderno de <span className="font-semibold text-ink-700">@{username}</span>
+          </p>
+        ) : null}
+        <div className="mt-1 flex flex-col items-center gap-x-4 gap-y-1 sm:flex-row sm:items-end">
+          <h1 className="font-display text-5xl/none font-semibold tracking-tight text-ink-900 sm:text-6xl/none">
+            {title}
+          </h1>
+          {view === "estante" && count > 0 ? (
+            <p className="font-display text-lg italic text-berry-600 sm:pb-1">
+              {count} {count === 1 ? "leitura" : "leituras"}
+            </p>
           ) : null}
-          {view === "estante" ? (
+        </div>
+        <p className="mt-3 text-[0.9375rem] text-ink-500">{KICKERS[view]}</p>
+
+        {view === "estante" ? (
+          <div className="mt-5 sm:hidden print:hidden">
             <button
               type="button"
               onClick={onNewReading}
-              className="inline-flex items-center gap-1.5 rounded-full bg-mist-700 px-4 py-2.5 text-sm font-semibold text-white transition duration-150 ease-out hover:bg-mist-600 active:scale-97 print:hidden"
+              className={`${buttonClass.primary} w-full`}
             >
               <BookPlus className="size-4" />
               Adicionar à estante
             </button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
-
-      <nav
-        aria-label="Áreas da estante"
-        className="flex gap-1 overflow-x-auto px-4 pb-3 sm:hidden print:hidden"
-      >
-        <NavLink href="/" current={view === "estante"} onClick={onGoEstante}>
-          Estante
-        </NavLink>
-        <NavLink href="/mapa" current={view === "mapa"} onClick={onGoMapa}>
-          <span className="inline-flex items-center gap-1">
-            <Map className="size-4" />
-            Mapa
-          </span>
-        </NavLink>
-        <NavLink href="/listas" current={view === "listas"} onClick={onGoListas}>
-          <span className="inline-flex items-center gap-1">
-            <ClipboardList className="size-4" />
-            Listas
-          </span>
-        </NavLink>
-      </nav>
-    </header>
+    </>
   );
 }
 

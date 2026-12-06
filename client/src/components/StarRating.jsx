@@ -8,14 +8,14 @@ function StarRating({ label, hint, value, onChange }) {
   const name = useId();
 
   return (
-    <fieldset className="rounded-2xl bg-mist-100 px-3 py-2.5">
-      <legend className="font-display text-sm font-semibold text-ink-900">
+    <fieldset className="py-3">
+      <legend className="float-left font-display text-base font-semibold text-ink-900">
         {label}
       </legend>
 
-      <p className="text-xs text-ink-500">{hint}</p>
+      <p className="clear-left text-xs text-ink-500">{hint}</p>
 
-      <div className="mt-1 flex items-center justify-between gap-2">
+      <div className="-ml-2.5 mt-1 flex items-center justify-between gap-2">
         <div className="flex">
           {STARS.map((star) => (
             <label
@@ -32,8 +32,8 @@ function StarRating({ label, hint, value, onChange }) {
               />
               <Star
                 filled={star <= value}
-                className={`size-6 transition-colors duration-150 ease-out peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-mist-600 ${
-                  star <= value ? "text-sun-400" : "text-mist-300"
+                className={`size-6 transition-colors duration-150 ease-out peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-berry-600 ${
+                  star <= value ? "text-sun-400" : "text-ink-900/12"
                 }`}
               />
               <span className="sr-only">
@@ -43,8 +43,8 @@ function StarRating({ label, hint, value, onChange }) {
           ))}
         </div>
 
-        <span className="text-sm font-semibold tabular-nums text-ink-500">
-          {value}/5
+        <span className="font-display text-lg font-semibold tabular-nums text-ink-900">
+          {value || "–"}<span className="text-sm font-normal text-ink-400">/5</span>
         </span>
       </div>
     </fieldset>

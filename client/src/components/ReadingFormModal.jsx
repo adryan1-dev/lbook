@@ -16,9 +16,7 @@ import Modal from "./Modal";
 import ReadingProgress from "./ReadingProgress";
 import StarRating from "./StarRating";
 import { Close } from "./icons";
-
-const fieldClassName =
-  "w-full rounded-xl border border-mist-200 bg-mist-50 px-3 py-2.5 text-ink-900 transition duration-150 ease-out placeholder:text-ink-400 focus:border-mist-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-mist-400/35";
+import { buttonClass, fieldClass as fieldClassName, SectionRule } from "./ui";
 
 /** O estado do formulário mora aqui para digitar não redesenhar a estante. */
 function ReadingFormModal({ reading, onSubmit, onClose }) {
@@ -132,12 +130,12 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
       <Modal
         labelledBy={titleId}
         onClose={requestClose}
-        panelClassName="sm:max-w-lg p-5 sm:p-6"
+        panelClassName="sm:max-w-xl p-5 pt-3 sm:p-8"
       >
         <div className="flex items-start gap-4">
           <h2
             id={titleId}
-            className="flex-1 font-display text-xl/tight font-semibold"
+            className="flex-1 font-display text-3xl/tight font-semibold text-ink-900"
           >
             {isEditing ? "Editar leitura" : "Adicionar à estante"}
           </h2>
@@ -145,16 +143,17 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
           <button
             type="button"
             onClick={requestClose}
-            className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-500 transition duration-150 ease-out hover:bg-mist-100 hover:text-ink-900"
+            className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-500 transition duration-150 ease-out hover:bg-paper-100 hover:text-ink-900"
           >
             <Close className="size-5" />
             <span className="sr-only">Fechar</span>
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
+          <SectionRule>A leitura</SectionRule>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-ink-700">Título</span>
+            <span className="text-sm font-semibold text-ink-900">Título</span>
             <input
               name="title"
               value={title}
@@ -166,7 +165,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-ink-700">Autor</span>
+            <span className="text-sm font-semibold text-ink-900">Autor</span>
             <input
               name="author"
               value={author}
@@ -178,7 +177,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-ink-700">Status</span>
+            <span className="text-sm font-semibold text-ink-900">Status</span>
             <select
               name="status"
               value={status}
@@ -201,7 +200,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
 
           {status === "lido" ? (
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold text-ink-700">
+              <span className="text-sm font-semibold text-ink-900">
                 Terminei em
               </span>
               <input
@@ -219,7 +218,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
           ) : null}
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-ink-700">
+            <span className="text-sm font-semibold text-ink-900">
               País de origem
             </span>
             <select
@@ -242,8 +241,9 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
 
           {showsProgress ? (
             <div className="grid grid-cols-2 gap-3">
+              <SectionRule className="col-span-2 mt-2">Progresso</SectionRule>
               <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-ink-700">
+                <span className="text-sm font-semibold text-ink-900">
                   Página atual
                 </span>
                 <input
@@ -257,7 +257,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
                 />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-ink-700">
+                <span className="text-sm font-semibold text-ink-900">
                   Total de páginas
                 </span>
                 <input
@@ -285,15 +285,16 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
             </div>
           ) : null}
 
+          <SectionRule className="mt-2">Capa</SectionRule>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-ink-700">
+            <span className="text-sm font-semibold text-ink-900">
               Foto da capa
             </span>
             <input
               type="file"
               accept="image/*"
               onChange={(event) => setCover(event.target.files[0] ?? null)}
-              className="w-full text-sm text-ink-500 file:mr-3 file:rounded-full file:border-0 file:bg-mist-100 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-mist-700 hover:file:bg-mist-200"
+              className="w-full text-sm text-ink-500 file:mr-3 file:min-h-11 file:rounded-lg file:border file:border-ink-900/15 file:bg-paper-50 file:px-4 file:text-sm file:font-semibold file:text-ink-900 hover:file:bg-paper-100"
             />
             {isEditing ? (
               <span className="text-xs text-ink-500">
@@ -302,9 +303,10 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
             ) : null}
           </label>
 
+          <SectionRule className="mt-2">Notas</SectionRule>
           {allowsRatings ? (
             <>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col divide-y divide-ink-900/10">
                 {RATING_CATEGORIES.map((category) => (
                   <StarRating
                     key={category.key}
@@ -316,30 +318,31 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
                 ))}
               </div>
 
-              <p className="flex items-center justify-between rounded-2xl bg-blush-100 px-4 py-3">
-                <span className="text-sm font-semibold text-ink-700">
+              <p className="flex items-baseline justify-between border-t-2 border-ink-900 pt-3">
+                <span className="text-sm font-semibold text-ink-900">
                   Média da leitura
                 </span>
-                <span className="font-display text-lg font-semibold tabular-nums">
+                <span className="font-display text-3xl font-semibold tabular-nums text-berry-600">
                   {average ?? "—"}
                 </span>
               </p>
             </>
           ) : (
-            <p className="rounded-2xl bg-mist-100 px-4 py-3 text-sm text-ink-500">
+            <p className="text-sm text-ink-500">
               Notas ficam disponíveis quando o status for Lendo ou Lido.
             </p>
           )}
 
+          <SectionRule className="mt-2">Resenha</SectionRule>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-ink-700">Resenha</span>
+            <span className="sr-only">Resenha</span>
             <textarea
               name="review"
               rows="5"
               value={review}
               onChange={(event) => setReview(event.target.value)}
               placeholder="Escreva o que marcou nessa leitura…"
-              className={`${fieldClassName} resize-y`}
+              className={`${fieldClassName} resize-y font-display text-lg/relaxed sm:text-base/relaxed`}
             />
           </label>
 
@@ -348,24 +351,24 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
               ref={errorRef}
               tabIndex={-1}
               role="alert"
-              className="rounded-xl bg-berry-500/10 px-4 py-3 text-sm text-berry-600"
+              className="rounded-lg border border-danger-500/25 bg-danger-500/8 px-4 py-3 text-sm text-danger-600"
             >
               {error}
             </p>
           ) : null}
 
-          <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <div className="sticky -bottom-5 -mx-5 mt-2 flex flex-col-reverse gap-2 border-t border-ink-900/10 bg-paper-50 px-5 py-4 sm:-bottom-8 sm:-mx-8 sm:flex-row sm:justify-end sm:px-8">
             <button
               type="button"
               onClick={requestClose}
-              className="rounded-full px-4 py-2.5 text-sm font-semibold text-ink-700 transition duration-150 ease-out hover:bg-mist-100"
+              className={buttonClass.ghost}
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-full bg-mist-700 px-5 py-2.5 text-sm font-semibold text-white transition duration-150 ease-out hover:bg-mist-600 active:scale-97 disabled:opacity-60"
+              className={buttonClass.primary}
             >
               {saving
                 ? "Salvando…"

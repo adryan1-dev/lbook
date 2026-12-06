@@ -8,17 +8,17 @@ function ReadingProgress({ currentPage, totalPages, compact = false }) {
   }
 
   return (
-    <div className={compact ? "mt-1.5" : "mt-3"}>
-      <div className="flex items-center justify-between gap-2 text-xs text-ink-500">
+    <div className={compact ? "mt-2" : "mt-3"}>
+      <div className="flex items-baseline justify-between gap-2 text-xs text-ink-500">
         <span className="tabular-nums">
-          {currentPage}/{totalPages}
+          p. {currentPage} de {totalPages}
         </span>
-        <span className="font-semibold tabular-nums text-ink-700">
+        <span className="font-display text-[0.8125rem] font-semibold tabular-nums text-berry-600">
           {percent}%
         </span>
       </div>
       <div
-        className={`mt-1 overflow-hidden rounded-full bg-mist-200 ${compact ? "h-1.5" : "h-2"}`}
+        className={`mt-1 overflow-hidden rounded-full bg-ink-900/8 ${compact ? "h-1" : "h-1.5"}`}
         role="progressbar"
         aria-valuenow={percent}
         aria-valuemin={0}
@@ -26,7 +26,7 @@ function ReadingProgress({ currentPage, totalPages, compact = false }) {
         aria-label={`Progresso da leitura: ${percent}%`}
       >
         <div
-          className="h-full rounded-full bg-mist-700 transition-[width] duration-300 ease-out"
+          className="h-full rounded-full bg-berry-600 transition-[width] duration-500 ease-out-quart"
           style={{ width: `${percent}%` }}
         />
       </div>
