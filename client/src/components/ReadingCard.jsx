@@ -1,5 +1,6 @@
 import {
   averageOf,
+  formatFinishedAt,
   labelOfStatus,
   statusShowsProgress,
 } from "../lib/readings";
@@ -69,6 +70,14 @@ function ReadingCard({ reading, showStatusBadge = false, eager = false, onOpen }
             {average ? "de média" : "sem média: faltam notas"}
           </span>
         </p>
+        {reading.status === "lido" && reading.finishedAt ? (
+          <p className="mt-1 text-xs text-ink-500">
+            Lido em{" "}
+            <time dateTime={reading.finishedAt}>
+              {formatFinishedAt(reading.finishedAt)}
+            </time>
+          </p>
+        ) : null}
         {showProgress ? (
           <ReadingProgress
             currentPage={reading.currentPage}

@@ -34,7 +34,7 @@ O app de produção usa **Supabase** (auth + banco + capas) e **Vercel** (fronte
 ### Setup Supabase (uma vez)
 
 1. Crie um projeto gratuito em [supabase.com](https://supabase.com) (região próxima, ex. `sa-east-1`).
-2. Rode o SQL em `supabase/migrations/` no SQL Editor, nesta ordem: `001`, `002`.
+2. Rode o SQL em `supabase/migrations/` no SQL Editor, nesta ordem: `001`, `002`, `003`, `004`.
 3. **Authentication → Providers → Email** — habilitado; **Confirm email** — desligado na v1.
 4. Copie **Project URL** e **anon key** (Settings → API).
 
@@ -193,6 +193,8 @@ lbook/
 ├── supabase/
 │   ├── migrations/001_books_auth.sql
 │   ├── migrations/002_profiles_username.sql
+│   ├── migrations/003_origin_and_share_lists.sql
+│   ├── migrations/004_finished_at.sql
 │   └── README.md
 ├── vercel.json                 # Deploy do App
 ├── server/                     # Express legado (dev local)
