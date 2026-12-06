@@ -1,4 +1,8 @@
+import { useId } from "react";
+import { LayoutGroup, m } from "motion/react";
 import { READING_STATUSES } from "../lib/readings";
+import { spring } from "../lib/motion";
+import CountUp from "./motion/CountUp";
 
 /** Minha biblioteca = o que já está na conta; Quero comprar fica na aba própria. */
 const FILTERS = [
@@ -7,11 +11,13 @@ const FILTERS = [
 ];
 
 function StatusTabs({ active, counts, onChange }) {
+  const group = useId();
   return (
+    <LayoutGroup id={group}>
     <div
       role="tablist"
       aria-label="Filtrar por status"
-      className="flex gap-2 overflow-x-auto pb-1"
+      className="-mx-4 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
     >
       {FILTERS.map((filter) => {
         const selected = active === filter.value;
@@ -24,24 +30,30 @@ function StatusTabs({ active, counts, onChange }) {
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(filter.value)}
-            className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold transition duration-150 ease-out ${
-              selected
-                ? "bg-mist-700 text-white"
-                : "bg-white text-ink-700 ring-1 ring-mist-200 hover:bg-mist-100"
+            className={`relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[0.9375rem] font-semibold transition-colors duration-200 ease-out ${
+              selected ? "text-ink-900" : "text-ink-500 hover:text-ink-900"
             }`}
           >
             {filter.label}
-            <span
-              className={`ml-1.5 tabular-nums ${
-                selected ? "text-white/80" : "text-ink-500"
+            <sup
+              className={`ml-0.5 -translate-y-0.5 font-display text-xs tabular-nums ${
+                selected ? "text-berry-600" : "text-ink-400"
               }`}
             >
-              ({count})
-            </span>
+              <CountUp value={count} duration={0.6} />
+            </sup>
+            {selected ? (
+              <m.span
+                layoutId="tab-underline"
+                transition={spring.snappy}
+                className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-berry-600"
+              />
+            ) : null}
           </button>
         );
       })}
     </div>
+    </LayoutGroup>
   );
 }
 

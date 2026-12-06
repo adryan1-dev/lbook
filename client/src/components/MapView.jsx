@@ -18,6 +18,10 @@ import { countByStatus, filterByStatus } from "../lib/readings";
 import PinPeek from "./PinPeek";
 import StatusTabs from "./StatusTabs";
 import { Close } from "./icons";
+import { buttonClass, Thiing } from "./ui";
+import { AnimatePresence, LayoutGroup, m } from "motion/react";
+import { DrawnRule } from "./motion/Reveal";
+import { spring, useCompact } from "../lib/motion";
 
 // Serve the official ESM worker + shared sibling. Vite's ?worker&url emits an
 // IIFE, and MapLibre then constructs it as type:"module" — tiles never parse.
@@ -25,19 +29,26 @@ setWorkerUrl(`${import.meta.env.BASE_URL}assets/maplibre-gl-worker.mjs`);
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
-function useCompact() {
-  const [compact, setCompact] = useState(() =>
-    window.matchMedia("(max-width: 639px)").matches,
-  );
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 639px)");
-    const onChange = () => setCompact(media.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-
-  return compact;
+/** Pinta o positron com o papel do Lbook: terra creme, água navy bem clara. */
+function tintMap(map) {
+  for (const layer of map.getStyle()?.layers ?? []) {
+    try {
+      if (layer.type === "background") {
+        map.setPaintProperty(layer.id, "background-color", "#fbecd9");
+      } else if (layer.type === "fill" && /water|ocean|sea/i.test(layer.id)) {
+        map.setPaintProperty(layer.id, "fill-color", "#dde4ee");
+      } else if (layer.type === "fill" && /landcover|landuse|park|wood|grass/i.test(layer.id)) {
+        map.setPaintProperty(layer.id, "fill-color", "#f6e3c9");
+      } else if (layer.type === "line" && /boundary|admin/i.test(layer.id)) {
+        map.setPaintProperty(layer.id, "line-color", "#c9b293");
+      } else if (layer.type === "symbol") {
+        map.setPaintProperty(layer.id, "text-color", "#536583");
+        map.setPaintProperty(layer.id, "text-halo-color", "#fff5e9");
+      }
+    } catch {
+      // Camada sem essa propriedade: segue o estilo original.
+    }
+  }
 }
 
 function MapView({
@@ -98,6 +109,7 @@ function MapView({
     mapRef.current = map;
 
     const onLoad = () => {
+      tintMap(map);
       map.resize();
       setMapReady(true);
       setMapError("");
@@ -135,10 +147,13 @@ function MapView({
     }
 
     markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = clusters.map((cluster) => {
+    markersRef.current = clusters.map((cluster, order) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "lbook-map-pin";
+      button.dataset.code = cluster.code;
+      // Os pins caem em sequência (ver .lbook-map-pin no CSS), com teto.
+      button.style.setProperty("--i", String(Math.min(order, 12)));
       button.setAttribute(
         "aria-label",
         cluster.readings.length > 1
@@ -161,6 +176,13 @@ function MapView({
         .addTo(map);
     });
   }, [clusters, mapReady]);
+
+  useEffect(() => {
+    for (const marker of markersRef.current) {
+      const element = marker.getElement();
+      element.classList.toggle("is-active", element.dataset.code === selectedCode);
+    }
+  }, [clusters, mapReady, selectedCode]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -235,7 +257,8 @@ function MapView({
   }, [compact, mapReady, selected]);
 
   const countryList = (
-    <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto sm:max-h-none">
+    <LayoutGroup id="map-countries">
+    <ul className="flex max-h-64 flex-col divide-y divide-ink-900/10 overflow-y-auto sm:max-h-none">
       {clusters.map((cluster) => {
         const active = cluster.code === selectedCode;
         return (
@@ -251,14 +274,25 @@ function MapView({
                   essential: true,
                 });
               }}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition duration-150 ease-out ${
+              className={`flex min-h-11 w-full items-center justify-between gap-3 px-1 text-left text-[0.9375rem] transition-colors duration-150 ease-out ${
                 active
-                  ? "bg-mist-700 text-white"
-                  : "text-ink-700 hover:bg-mist-100"
+                  ? "font-semibold text-berry-600"
+                  : "text-ink-700 hover:text-ink-900"
               }`}
             >
-              <span>{cluster.name}</span>
-              <span className={`tabular-nums ${active ? "text-white/80" : "text-ink-500"}`}>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="relative size-2 rounded-full bg-navy-600/40">
+                  {active ? (
+                    <m.span
+                      layoutId="country-dot"
+                      transition={spring.snappy}
+                      className="absolute -inset-0.5 rounded-full bg-berry-600"
+                    />
+                  ) : null}
+                </span>
+                {cluster.name}
+              </span>
+              <span className="font-display tabular-nums">
                 {cluster.readings.length}
               </span>
             </button>
@@ -266,10 +300,12 @@ function MapView({
         );
       })}
     </ul>
+    </LayoutGroup>
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
+      <div className="border-b border-ink-900/10">
       <StatusTabs
         active={statusFilter}
         counts={statusCounts}
@@ -278,9 +314,10 @@ function MapView({
           setSelectedCode(null);
         }}
       />
+      </div>
 
       {visibleReadings.length > 0 && missingCount > 0 ? (
-        <p className="text-sm text-ink-500">
+        <p className="text-center font-display italic text-ink-500 sm:text-left">
           {missingCount === 1
             ? "1 leitura ainda sem país de origem."
             : `${missingCount} leituras ainda sem país de origem.`}
@@ -288,21 +325,22 @@ function MapView({
       ) : null}
 
       {mapError ? (
-        <p role="alert" className="text-sm text-berry-600">
+        <p role="alert" className="text-sm text-danger-600">
           {mapError}
         </p>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="relative overflow-hidden rounded-3xl border border-mist-200 bg-mist-100">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-8">
+        <div className="relative overflow-hidden rounded-xl border border-ink-900/10 bg-paper-100 shadow-[0_1px_0_rgb(28_42_66/6%)]">
           <div
             ref={mapNode}
             className="lbook-map h-[70dvh] max-h-[640px] min-h-[320px] w-full"
           />
           {clusters.length === 0 ? (
             <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4">
-              <div className="pointer-events-auto max-w-sm rounded-3xl border border-mist-200 bg-white/95 px-5 py-4 text-center shadow-panel">
-                <p className="font-display text-base font-semibold text-ink-900">
+              <div className="pointer-events-auto flex max-w-sm flex-col items-center rounded-xl border border-ink-900/10 bg-paper-50 px-5 py-5 text-center shadow-panel">
+                <Thiing name="globe" className="size-20" />
+                <p className="mt-2 font-display text-xl font-semibold text-ink-900">
                   Sem pins ainda
                 </p>
                 <p className="mt-1 text-sm text-ink-500">
@@ -312,7 +350,7 @@ function MapView({
                   <button
                     type="button"
                     onClick={() => onAddCountry(emptyTarget)}
-                    className="mt-3 rounded-full bg-mist-700 px-4 py-2 text-sm font-semibold text-white hover:bg-mist-600"
+                    className={`${buttonClass.primary} mt-4`}
                   >
                     Completar “{emptyTarget.title}”
                   </button>
@@ -322,10 +360,12 @@ function MapView({
           ) : null}
         </div>
         {clusters.length > 0 ? (
-          <aside className="rounded-3xl border border-mist-200 bg-white p-3">
-            <p className="px-2 py-1 text-xs font-semibold tracking-[0.16em] text-ink-500 uppercase">
+          <aside>
+            <p className="pb-2 font-display text-2xl font-semibold text-ink-900">
               Países
+              <sup className="ml-1 text-sm font-medium tabular-nums text-berry-600">{clusters.length}</sup>
             </p>
+            <DrawnRule className="h-0.5 bg-ink-900" />
             {countryList}
           </aside>
         ) : null}
@@ -343,8 +383,14 @@ function MapView({
           )
         : null}
 
+      <AnimatePresence>
       {selected && compact ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-mist-200 bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-panel">
+        <m.div
+          key="peek-sheet"
+          initial={{ y: "100%" }}
+          animate={{ y: 0, transition: spring.soft }}
+          exit={{ y: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
+          className="fixed inset-x-0 bottom-0 z-30 rounded-t-2xl border-t border-ink-900/10 bg-paper-50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-panel">
           <div className="mx-auto flex max-w-lg items-start gap-2">
             <PinPeek
               cluster={selected}
@@ -355,14 +401,15 @@ function MapView({
             <button
               type="button"
               onClick={() => setSelectedCode(null)}
-              className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-full text-ink-500 hover:bg-mist-100"
+              className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-paper-100"
             >
               <Close className="size-4" />
               <span className="sr-only">Fechar</span>
             </button>
           </div>
-        </div>
+        </m.div>
       ) : null}
+      </AnimatePresence>
     </div>
   );
 }

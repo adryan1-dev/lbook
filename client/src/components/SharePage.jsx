@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { fetchSharedLists } from "../lib/store";
 import { readingsForShare } from "../lib/lists";
 import { toReading } from "../lib/readings";
-import { countryName } from "../lib/countries";
+import ListIndex from "./ListIndex";
+import { Footer, Logo, Thiing } from "./ui";
+import { DrawnRule } from "./motion/Reveal";
 
 function ShareSection({ title, readings }) {
   if (readings.length === 0) {
@@ -10,41 +12,15 @@ function ShareSection({ title, readings }) {
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="font-display text-xl font-semibold text-ink-900">
+    <section className="mt-12">
+      <h2 className="pb-2 font-display text-2xl font-semibold text-ink-900">
         {title}
-        <span className="ml-2 text-sm font-medium tabular-nums text-ink-500">
+        <sup className="ml-1 text-sm font-medium tabular-nums text-berry-600">
           {readings.length}
-        </span>
+        </sup>
       </h2>
-      <ul className="mt-4 divide-y divide-mist-100 rounded-3xl border border-mist-200 bg-white px-4">
-        {readings.map((reading) => (
-          <li key={reading.id} className="flex gap-3 py-3">
-            {reading.coverUrl ? (
-              <img
-                src={reading.coverUrl}
-                alt=""
-                className="size-14 shrink-0 rounded-lg object-cover shadow-cover"
-              />
-            ) : (
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-mist-100 font-display text-ink-400">
-                {reading.title.slice(0, 1)}
-              </span>
-            )}
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-ink-900">
-                {reading.title}
-              </p>
-              <p className="truncate text-sm text-ink-500">{reading.author}</p>
-              {reading.originCountry ? (
-                <p className="text-xs text-ink-400">
-                  {countryName(reading.originCountry)}
-                </p>
-              ) : null}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <DrawnRule className="h-0.5 bg-ink-900 print:transform-none!" />
+      <ListIndex readings={readings} />
     </section>
   );
 }
@@ -69,7 +45,7 @@ function SharePage({ token }) {
       })
       .catch((loadError) => {
         if (!cancelled) {
-          setError(loadError.message || "Este link não existe mais.");
+          setError("Este link não existe mais ou foi revogado.");
         }
       })
       .finally(() => {
@@ -90,32 +66,36 @@ function SharePage({ token }) {
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-mist-200 bg-mist-50/85 backdrop-blur-sm">
-        <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
-          <p className="font-display text-xs font-semibold tracking-[0.22em] text-blush-600 uppercase">
-            Lbook
-          </p>
-          <h1 className="font-display text-xl font-semibold text-ink-900">
+      <header className="border-b border-ink-900/10">
+        <div className="mx-auto flex max-w-3xl justify-center px-4 py-3 sm:justify-start sm:px-6">
+          <a href="/" className="inline-flex min-h-11 items-center">
+            <Logo className="h-7 w-auto" />
+          </a>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-3xl px-4 pt-10 text-center sm:px-6 sm:pt-14 sm:text-left">
+          <h1 className="font-display text-4xl/tight font-semibold text-ink-900 sm:text-5xl/tight">
             {payload?.username
               ? `Listas de ${payload.username}`
               : "Lista de leituras"}
           </h1>
-        </div>
-      </header>
+      </div>
 
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
         {loading ? (
-          <p className="text-sm text-ink-500">Abrindo a lista…</p>
+          <p className="text-center font-display text-lg italic text-ink-500 sm:text-left">Abrindo a lista…</p>
         ) : error ? (
-          <div className="rounded-3xl border border-mist-200 bg-white px-6 py-12 text-center">
-            <p className="font-display text-lg font-semibold text-ink-900">
+          <div className="flex flex-col items-center px-6 py-12 text-center">
+            <Thiing name="abandoned" className="size-24" />
+            <p className="mt-4 font-display text-2xl font-semibold text-ink-900">
               Link indisponível
             </p>
             <p className="mt-2 text-sm text-ink-500">{error}</p>
           </div>
         ) : (
           <>
-            <p className="text-sm text-ink-500">
+            <p className="text-center font-display text-lg italic text-berry-600 sm:text-left">
               Lista para presente. Sem notas e sem resenha.
             </p>
             {payload.include_quero_comprar ? (
@@ -130,6 +110,7 @@ function SharePage({ token }) {
           </>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

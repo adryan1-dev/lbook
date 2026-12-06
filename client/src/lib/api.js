@@ -32,7 +32,10 @@ async function request(path, options) {
   return response;
 }
 
-export function readingToFormData(reading, { status, cover } = {}) {
+export function readingToFormData(
+  reading,
+  { status, cover, finishedAt } = {},
+) {
   const payload = new FormData();
   payload.append("title", reading.title);
   payload.append("author", reading.author);
@@ -45,6 +48,7 @@ export function readingToFormData(reading, { status, cover } = {}) {
   payload.append("current_page", reading.currentPage ?? 0);
   payload.append("total_pages", reading.totalPages ?? 0);
   payload.append("origin_country", reading.originCountry ?? "");
+  payload.append("finished_at", finishedAt ?? reading.finishedAt ?? "");
   if (cover) {
     payload.append("image", cover);
   }

@@ -71,6 +71,14 @@ function parseOriginCountry(raw) {
   return code;
 }
 
+function parseFinishedAt(raw) {
+  const text = String(raw || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return null;
+  }
+  return Number.isNaN(Date.parse(`${text}T00:00:00Z`)) ? null : text;
+}
+
 function averageRating(story, characters, edition, finalValue) {
   return (
     (Number(story) + Number(characters) + Number(edition) + Number(finalValue)) /
@@ -181,6 +189,9 @@ async function ensureSchema() {
   await pool.query(
     `ALTER TABLE books ADD COLUMN IF NOT EXISTS origin_country VARCHAR(2)`,
   );
+  await pool.query(
+    `ALTER TABLE books ADD COLUMN IF NOT EXISTS finished_at DATE`,
+  );
 }
 
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
@@ -188,7 +199,7 @@ app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 app.get("/api/books", async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT id, title, author, image_url, story, characters, edition, final_score AS final, review, final_rating, status, current_page, total_pages, origin_country, created_at FROM books ORDER BY id DESC",
+      "SELECT id, title, author, image_url, story, characters, edition, final_score AS final, review, final_rating, status, current_page, total_pages, origin_country, to_char(finished_at, 'YYYY-MM-DD') AS finished_at, created_at FROM books ORDER BY id DESC",
     );
     res.json(result.rows);
   } catch (error) {
@@ -220,8 +231,8 @@ app.post("/api/books", upload.single("image"), async (req, res) => {
     const originCountry = parseOriginCountry(req.body.origin_country);
 
     const result = await pool.query(
-      `INSERT INTO books (title, author, image_url, story, characters, edition, final_score, review, final_rating, status, current_page, total_pages, origin_country)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+      `INSERT INTO books (title, author, image_url, story, characters, edition, final_score, review, final_rating, status, current_page, total_pages, origin_country, finished_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
        RETURNING *`,
       [
         title,
@@ -237,6 +248,7 @@ app.post("/api/books", upload.single("image"), async (req, res) => {
         pages.currentPage,
         pages.totalPages,
         originCountry,
+        parseFinishedAt(req.body.finished_at),
       ],
     );
 
@@ -292,7 +304,8 @@ app.put("/api/books/:id", upload.single("image"), async (req, res) => {
            current_page = $10,
            total_pages = $11,
            image_url = COALESCE($12, image_url),
-           origin_country = $13
+           origin_country = $13,
+           finished_at = $15
        WHERE id = $14
        RETURNING *`,
       [
@@ -310,6 +323,7 @@ app.put("/api/books/:id", upload.single("image"), async (req, res) => {
         imageUrl,
         originCountry,
         id,
+        parseFinishedAt(req.body.finished_at),
       ],
     );
 

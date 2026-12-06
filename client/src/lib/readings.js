@@ -143,6 +143,63 @@ export function filterBySearch(readings, query) {
   });
 }
 
+/** `YYYY-MM-DD` válido, ou null. */
+export function normalizeFinishedAt(value) {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : todayIso(value);
+  }
+  const text = String(value ?? "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return null;
+  }
+  return Number.isNaN(Date.parse(`${text}T00:00:00Z`)) ? null : text;
+}
+
+/** Hoje no fuso de quem usa, em `YYYY-MM-DD`. */
+export function todayIso(now = new Date()) {
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+/** “12 de mar. de 2026” a partir de `YYYY-MM-DD`. */
+export function formatFinishedAt(value) {
+  const iso = normalizeFinishedAt(value);
+  if (!iso) {
+    return null;
+  }
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("pt-BR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/**
+ * Na aba Lido, da primeira leitura terminada à última.
+ * Sem data vão para o fim, na ordem em que foram cadastradas.
+ * As outras abas mantêm a ordem recebida.
+ */
+export function sortForShelf(readings, statusFilter) {
+  if (statusFilter !== "lido") {
+    return readings;
+  }
+  return [...readings].sort((a, b) => {
+    const dateA = a.finishedAt;
+    const dateB = b.finishedAt;
+    if (dateA && dateB && dateA !== dateB) {
+      return dateA < dateB ? -1 : 1;
+    }
+    if (dateA && !dateB) {
+      return -1;
+    }
+    if (!dateA && dateB) {
+      return 1;
+    }
+    return a.id - b.id;
+  });
+}
+
 /** A persistência fala `books`; a interface fala Leitura. Ver docs/adr/0001. */
 export function toReading(book) {
   let status = book.status || "lido";
@@ -162,6 +219,7 @@ export function toReading(book) {
     originCountry: normalizeCountryCode(
       book.origin_country || book.originCountry,
     ),
+    finishedAt: normalizeFinishedAt(book.finished_at ?? book.finishedAt),
     ratings: {
       story: book.story || 0,
       characters: book.characters || 0,
