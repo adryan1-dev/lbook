@@ -68,7 +68,7 @@ function AuthScreen() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-16">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-16">
         <m.section
           variants={INTRO}
           initial="hidden"
@@ -85,7 +85,7 @@ function AuthScreen() {
             Catalogue as leituras, dê notas ao enredo, aos personagens, à edição e ao final, e escreva o que ficou.
           </m.p>
           <m.span variants={SHELF} className="mt-8 hidden origin-bottom lg:block">
-            <Thiing name="bookcase" className="lb-float size-44 drop-shadow-[0_18px_18px_rgb(28_42_66/16%)]" />
+            <Thiing name="bookcase" eager className="lb-float size-44 drop-shadow-[0_18px_18px_rgb(28_42_66/16%)]" />
           </m.span>
         </m.section>
 
@@ -254,7 +254,7 @@ function AuthScreen() {
           )}
         </div>
       </m.div>
-      </div>
+      </main>
       <Footer />
     </div>
   );

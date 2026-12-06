@@ -24,7 +24,7 @@ function ChooseUsernameScreen() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
       <Logo className="mb-8 h-10 w-auto" />
       <div className="lb-panel w-full max-w-md rounded-xl border border-ink-900/10 bg-paper-50 p-6 text-center shadow-panel sm:p-8 sm:text-left">
         <Thiing name="stand" className="mx-auto size-20 sm:mx-0" />
@@ -78,7 +78,7 @@ function ChooseUsernameScreen() {
           Sair
         </button>
       </div>
-    </div>
+    </main>
   );
 }
 
