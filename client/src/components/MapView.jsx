@@ -19,6 +19,9 @@ import PinPeek from "./PinPeek";
 import StatusTabs from "./StatusTabs";
 import { Close } from "./icons";
 import { buttonClass, Thiing } from "./ui";
+import { AnimatePresence, LayoutGroup, m } from "motion/react";
+import { DrawnRule } from "./motion/Reveal";
+import { spring, useCompact } from "../lib/motion";
 
 // Serve the official ESM worker + shared sibling. Vite's ?worker&url emits an
 // IIFE, and MapLibre then constructs it as type:"module" — tiles never parse.
@@ -46,21 +49,6 @@ function tintMap(map) {
       // Camada sem essa propriedade: segue o estilo original.
     }
   }
-}
-
-function useCompact() {
-  const [compact, setCompact] = useState(() =>
-    window.matchMedia("(max-width: 639px)").matches,
-  );
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 639px)");
-    const onChange = () => setCompact(media.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-
-  return compact;
 }
 
 function MapView({
@@ -159,10 +147,13 @@ function MapView({
     }
 
     markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = clusters.map((cluster) => {
+    markersRef.current = clusters.map((cluster, order) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "lbook-map-pin";
+      button.dataset.code = cluster.code;
+      // Os pins caem em sequência (ver .lbook-map-pin no CSS), com teto.
+      button.style.setProperty("--i", String(Math.min(order, 12)));
       button.setAttribute(
         "aria-label",
         cluster.readings.length > 1
@@ -185,6 +176,13 @@ function MapView({
         .addTo(map);
     });
   }, [clusters, mapReady]);
+
+  useEffect(() => {
+    for (const marker of markersRef.current) {
+      const element = marker.getElement();
+      element.classList.toggle("is-active", element.dataset.code === selectedCode);
+    }
+  }, [clusters, mapReady, selectedCode]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -259,6 +257,7 @@ function MapView({
   }, [compact, mapReady, selected]);
 
   const countryList = (
+    <LayoutGroup id="map-countries">
     <ul className="flex max-h-64 flex-col divide-y divide-ink-900/10 overflow-y-auto sm:max-h-none">
       {clusters.map((cluster) => {
         const active = cluster.code === selectedCode;
@@ -282,7 +281,15 @@ function MapView({
               }`}
             >
               <span className="flex items-center gap-2">
-                <span aria-hidden="true" className={`size-2 rounded-full ${active ? "bg-berry-600" : "bg-navy-600/40"}`} />
+                <span aria-hidden="true" className="relative size-2 rounded-full bg-navy-600/40">
+                  {active ? (
+                    <m.span
+                      layoutId="country-dot"
+                      transition={spring.snappy}
+                      className="absolute -inset-0.5 rounded-full bg-berry-600"
+                    />
+                  ) : null}
+                </span>
                 {cluster.name}
               </span>
               <span className="font-display tabular-nums">
@@ -293,6 +300,7 @@ function MapView({
         );
       })}
     </ul>
+    </LayoutGroup>
   );
 
   return (
@@ -353,10 +361,11 @@ function MapView({
         </div>
         {clusters.length > 0 ? (
           <aside>
-            <p className="border-b-2 border-ink-900 pb-2 font-display text-2xl font-semibold text-ink-900">
+            <p className="pb-2 font-display text-2xl font-semibold text-ink-900">
               Países
               <sup className="ml-1 text-sm font-medium tabular-nums text-berry-600">{clusters.length}</sup>
             </p>
+            <DrawnRule className="h-0.5 bg-ink-900" />
             {countryList}
           </aside>
         ) : null}
@@ -374,8 +383,14 @@ function MapView({
           )
         : null}
 
+      <AnimatePresence>
       {selected && compact ? (
-        <div className="lb-panel fixed inset-x-0 bottom-0 z-30 rounded-t-2xl border-t border-ink-900/10 bg-paper-50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-panel">
+        <m.div
+          key="peek-sheet"
+          initial={{ y: "100%" }}
+          animate={{ y: 0, transition: spring.soft }}
+          exit={{ y: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
+          className="fixed inset-x-0 bottom-0 z-30 rounded-t-2xl border-t border-ink-900/10 bg-paper-50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-panel">
           <div className="mx-auto flex max-w-lg items-start gap-2">
             <PinPeek
               cluster={selected}
@@ -392,8 +407,9 @@ function MapView({
               <span className="sr-only">Fechar</span>
             </button>
           </div>
-        </div>
+        </m.div>
       ) : null}
+      </AnimatePresence>
     </div>
   );
 }

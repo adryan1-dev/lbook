@@ -1,67 +1,42 @@
+import { m } from "motion/react";
 import {
   averageOf,
   formatFinishedAt,
   labelOfStatus,
   statusShowsProgress,
 } from "../lib/readings";
+import { BookCover, useTilt } from "./Cover";
 import ReadingProgress from "./ReadingProgress";
 import { Star } from "./icons";
 
-/** Sem foto: uma capa tipográfica, composta como a folha de rosto. */
-export function TypeCover({ title, author, size = "sm" }) {
-  const big = size === "lg";
-  return (
-    <div className="flex size-full flex-col justify-between bg-sand-200 p-[9%] pl-[16%] text-left">
-      <span aria-hidden="true" className="h-0.5 w-6 bg-berry-600" />
-      <span
-        className={`font-display font-semibold text-ink-900 ${
-          big ? "line-clamp-5 text-2xl/tight" : "line-clamp-4 text-base/tight sm:text-lg/tight"
-        }`}
-      >
-        {title}
-      </span>
-      <span
-        className={`line-clamp-2 font-display italic text-ink-700 ${big ? "text-sm" : "text-xs"}`}
-      >
-        {author}
-      </span>
-    </div>
-  );
-}
+export { TypeCover } from "./Cover";
 
 function ReadingCard({ reading, showStatusBadge = false, eager = false, onOpen }) {
   const average = averageOf(reading.ratings);
   const showProgress = statusShowsProgress(reading.status);
+  const tilt = useTilt();
 
   return (
-    <article className="group relative [perspective:900px]">
-      <div className="lb-cover relative overflow-hidden rounded-l-[3px] rounded-r-(--radius-book) bg-paper-200 shadow-cover">
-        <div className="aspect-2/3">
-          {reading.coverUrl ? (
-            <img
-              src={reading.coverUrl}
-              alt={`Capa de ${reading.title}`}
-              width={400}
-              height={600}
-              loading={eager ? "eager" : "lazy"}
-              fetchPriority={eager ? "high" : "auto"}
-              decoding="async"
-              className="size-full object-cover"
-            />
-          ) : (
-            <TypeCover title={reading.title} author={reading.author} />
-          )}
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="lb-spine pointer-events-none absolute inset-y-0 left-0 w-1/5"
+    <m.article
+      className="group relative"
+      whileTap={{ scale: 0.98 }}
+      {...tilt.handlers}
+    >
+      <m.div style={tilt.style} className="relative">
+        <BookCover
+          reading={reading}
+          eager={eager}
+          ribbon={reading.status === "lendo"}
+          className="transition-shadow duration-300 group-hover:shadow-[0_1px_1px_rgb(28_42_66/12%),14px_24px_30px_-16px_rgb(28_42_66/55%)]"
         />
-
-        {reading.status === "lendo" ? (
-          <span aria-hidden="true" className="lb-ribbon absolute -top-px right-3" />
+        {tilt.sheenStyle ? (
+          <m.span
+            aria-hidden="true"
+            style={tilt.sheenStyle}
+            className="pointer-events-none absolute inset-0 rounded-l-[3px] rounded-r-(--radius-book) mix-blend-soft-light"
+          />
         ) : null}
-      </div>
+      </m.div>
 
       <div className="mt-3.5">
         {showStatusBadge ? (
@@ -69,13 +44,15 @@ function ReadingCard({ reading, showStatusBadge = false, eager = false, onOpen }
             {labelOfStatus(reading.status)}
           </p>
         ) : null}
-        <h3 className="line-clamp-2 font-display text-base/snug font-semibold text-ink-900 decoration-berry-600/40 underline-offset-4 group-hover:underline">
-          {reading.title}
+        <h3 className="line-clamp-2 font-display text-base/snug font-semibold text-ink-900">
+          <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 ease-out-quart group-hover:bg-[length:100%_1px]">
+            {reading.title}
+          </span>
         </h3>
         <p className="mt-0.5 line-clamp-1 text-[0.8125rem] text-ink-500">
           {reading.author}
         </p>
-        <div className="mt-2 flex items-center gap-3 text-xs text-ink-500">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
           <span className="inline-flex items-center gap-1 font-semibold text-ink-700">
             <Star filled className="size-3.5 text-sun-400" />
             <span className="tabular-nums">{average ?? "—"}</span>
@@ -108,7 +85,7 @@ function ReadingCard({ reading, showStatusBadge = false, eager = false, onOpen }
       >
         <span className="sr-only">Abrir {reading.title}</span>
       </button>
-    </article>
+    </m.article>
   );
 }
 

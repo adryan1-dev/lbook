@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
+import { m } from "motion/react";
 import { Star } from "./icons";
 
 const STARS = [1, 2, 3, 4, 5];
@@ -6,6 +7,8 @@ const STARS = [1, 2, 3, 4, 5];
 /** Rádios nativos: setas do teclado e leitores de tela funcionam sem JS extra. */
 function StarRating({ label, hint, value, onChange }) {
   const name = useId();
+  // Só a escolha do usuário acende as estrelas em sequência; abrir o formulário não.
+  const touched = useRef(false);
 
   return (
     <fieldset className="py-3">
@@ -27,15 +30,26 @@ function StarRating({ label, hint, value, onChange }) {
                 name={name}
                 value={star}
                 checked={value === star}
-                onChange={() => onChange(star)}
+                onChange={() => {
+                  touched.current = true;
+                  onChange(star);
+                }}
                 className="peer sr-only"
               />
+              <m.span
+                key={touched.current && star <= value ? `on-${value}` : "idle"}
+                className="inline-flex"
+                initial={touched.current && star <= value ? { scale: 0.6 } : false}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 500, damping: 16, delay: (star - 1) * 0.045 }}
+              >
               <Star
                 filled={star <= value}
                 className={`size-6 transition-colors duration-150 ease-out peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-berry-600 ${
                   star <= value ? "text-sun-400" : "text-ink-900/12"
                 }`}
               />
+              </m.span>
               <span className="sr-only">
                 {star === 1 ? "1 estrela" : `${star} estrelas`}
               </span>

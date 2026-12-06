@@ -1,4 +1,7 @@
+import { useEffect, useRef } from "react";
+import { AnimatePresence, m } from "motion/react";
 import { labelOfStatus } from "../lib/readings";
+import { spring, staggerDelay } from "../lib/motion";
 import ReadingCard from "./ReadingCard";
 import { BookPlus } from "./icons";
 import { buttonClass, Thiing } from "./ui";
@@ -9,6 +12,11 @@ const EMPTY_ART = {
   lendo: "reading",
   lido: "read",
   abandonei: "abandoned",
+};
+
+const EMPTY_LINE = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: spring.soft },
 };
 
 function emptyCopy(statusFilter, hasSearch) {
@@ -46,48 +54,81 @@ function Shelf({
   onOpenReading,
   onNewReading,
 }) {
+  // Na primeira montagem a grade entra em cascata; depois, só quem chega anima.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+  }, []);
+  const cascade = !mounted.current;
+
   if (readings.length === 0) {
     const copy = emptyCopy(statusFilter, hasSearch);
 
     return (
-      <div className="lb-panel flex flex-col items-center px-6 py-14 text-center">
-        <Thiing name={copy.art} className="size-28 drop-shadow-[0_14px_14px_rgb(28_42_66/14%)]" />
-        <p className="mt-5 font-display text-2xl font-semibold text-ink-900">
+      <m.div
+        key={copy.art}
+        className="flex flex-col items-center px-6 py-14 text-center"
+        initial="hidden"
+        animate="show"
+        variants={{ show: { transition: { staggerChildren: 0.07 } } }}
+      >
+        <m.div
+          variants={{
+            hidden: { opacity: 0, scale: 0.6, rotate: -8, y: 12 },
+            show: { opacity: 1, scale: 1, rotate: 0, y: 0, transition: { type: "spring", stiffness: 260, damping: 16 } },
+          }}
+        >
+          <Thiing name={copy.art} className="lb-float size-28 drop-shadow-[0_14px_14px_rgb(28_42_66/14%)]" />
+        </m.div>
+        <m.p variants={EMPTY_LINE} className="mt-5 font-display text-2xl font-semibold text-ink-900">
           {copy.title}
-        </p>
-        <p className="mx-auto mt-2 max-w-sm text-[0.9375rem] text-ink-500">
+        </m.p>
+        <m.p variants={EMPTY_LINE} className="mx-auto mt-2 max-w-sm text-[0.9375rem] text-ink-500">
           {copy.body}
-        </p>
+        </m.p>
         {copy.cta ? (
-          <button
-            type="button"
-            onClick={onNewReading}
-            className={`${buttonClass.primary} mt-7`}
-          >
-            <BookPlus className="size-4" />
-            {copy.cta}
-          </button>
+          <m.div variants={EMPTY_LINE}>
+            <button
+              type="button"
+              onClick={onNewReading}
+              className={`${buttonClass.primary} mt-7`}
+            >
+              <BookPlus className="size-4 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
+              {copy.cta}
+            </button>
+          </m.div>
         ) : null}
-      </div>
+      </m.div>
     );
   }
 
   return (
     <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4 xl:grid-cols-5">
-      {readings.map((reading, index) => (
-        <li
-          key={reading.id}
-          className="lb-shelf-item lb-rise"
-          style={{ "--i": Math.min(index, 12) }}
-        >
-          <ReadingCard
-            reading={reading}
-            showStatusBadge={showStatusBadge}
-            eager={index < 5}
-            onOpen={onOpenReading}
-          />
-        </li>
-      ))}
+      <AnimatePresence mode="popLayout" initial={cascade}>
+        {readings.map((reading, index) => (
+          <m.li
+            layout
+            key={reading.id}
+            className="lb-shelf-item"
+            initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              filter: "blur(0px)",
+              transition: { ...spring.soft, delay: cascade ? staggerDelay(index, 0.05) : 0.05 },
+            }}
+            exit={{ opacity: 0, scale: 0.94, filter: "blur(4px)", transition: { duration: 0.18 } }}
+            transition={spring.soft}
+          >
+            <ReadingCard
+              reading={reading}
+              showStatusBadge={showStatusBadge}
+              eager={index < 5}
+              onOpen={onOpenReading}
+            />
+          </m.li>
+        ))}
+      </AnimatePresence>
     </ul>
   );
 }

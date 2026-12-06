@@ -52,10 +52,24 @@ Quando um botão precisar mudar de display por breakpoint, envolva-o num wrapper
 - Nos controles pequenos continuam os ícones Lucide de `components/icons.jsx`.
 
 ## Movimento
-- A grade entra item a item (`.lb-rise`, 40ms de intervalo).
-- No hover com mouse, a capa inclina como um livro puxado da estante (`.lb-cover`).
-- Modais e bottom sheets entram com `panel-in`.
-- Tudo é desligado com `prefers-reduced-motion`.
+Biblioteca única: **Motion** (`motion/react`), carregada com `LazyMotion` + `domMax` em modo `strict` (`main.jsx`). Use sempre `m.*`, nunca `motion.*`. O app inteiro fica dentro de `<MotionConfig reducedMotion="user">`: com movimento reduzido, sobram só fades.
+
+Tokens em `src/lib/motion.js`: `spring.soft` (entradas), `spring.snappy` (indicadores e campos), `spring.cover` (capa), `easeOutQuart`, `staggerDelay` (40ms, teto de 12 itens), `rise` e `inViewOnce`.
+
+Peças em `components/motion/`:
+- `Reveal` entra quando chega à tela, uma vez só. `DrawnRule` desenha um fio da esquerda para a direita. `Collapse` abre e fecha campos de formulário com altura animada.
+- `CountUp` conta até o número (contagens das abas, "8 leituras", Média da leitura).
+- `SplitTitle` revela o título de página palavra a palavra.
+
+Onde o movimento tem função:
+- **A capa voa** do card para o detalhe (`layoutId` `cover-<id>`) e volta ao fechar. No mobile o detalhe sobe como bottom sheet, sem voo.
+- **Modais** ficam num `AnimatePresence` em quem os abre: o `<dialog>` só fecha depois da saída. No mobile, o sheet fecha arrastando o handle.
+- **A grade** reorganiza com `layout` ao trocar aba ou buscar. As capas inclinam seguindo o mouse (só ponteiro fino).
+- **Abas e nav** têm um sublinhado berry que desliza (`layoutId` dentro de um `LayoutGroup` com id próprio).
+- **Mapa:** os pins caem em sequência (`--i` no CSS); o selecionado pulsa e fica berry; o carrossel do popup desliza na direção da navegação.
+- **Estrelas** acendem em sequência quando o usuário escolhe a nota; a barra de progresso cresce ao entrar em tela.
+
+Regras: entradas de 300–600ms, hover e press de 150–200ms; animar só `transform`, `opacity` e `filter` (altura só via `Collapse`); reveals rodam uma vez; nada em loop além da flutuação das ilustrações (`.lb-float`). Conteúdo que entra com `whileInView` e pode ser impresso leva `print:opacity-100! print:transform-none!`.
 
 ## Mapa
 O estilo positron é retingido em `tintMap()` (`MapView.jsx`): terra cor de papel, água navy clara e textos `ink-500`. O popup fica fora de `@layer` para vencer o CSS do MapLibre.

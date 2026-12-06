@@ -1,11 +1,18 @@
 import { countryName } from "../lib/countries";
+import { Reveal } from "./motion/Reveal";
 
 /** Lista no estilo de índice de revista: número, capa pequena, título e autor. */
 function ListIndex({ readings }) {
   return (
     <ol className="divide-y divide-ink-900/10">
       {readings.map((reading, index) => (
-        <li key={reading.id} className="flex items-center gap-4 py-3">
+        <Reveal
+          as="li"
+          key={reading.id}
+          index={index}
+          y={10}
+          className="flex items-center gap-4 py-3 print:transform-none! print:opacity-100!"
+        >
           <span className="w-7 shrink-0 text-right font-display text-sm font-semibold tabular-nums text-berry-600">
             {String(index + 1).padStart(2, "0")}
           </span>
@@ -38,7 +45,7 @@ function ListIndex({ readings }) {
               ) : null}
             </p>
           </div>
-        </li>
+        </Reveal>
       ))}
     </ol>
   );
