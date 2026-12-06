@@ -30,7 +30,8 @@ export function SectionRule({ children, className = "" }) {
 }
 
 // Ilustrações 3D da coleção Thiings (thiings.co), servidas de /thiings.
-export function Thiing({ name, className = "size-24" }) {
+// `eager` só para a ilustração acima da dobra (pode ser o LCP no desktop).
+export function Thiing({ name, className = "size-24", eager = false }) {
   return (
     <img
       src={`/thiings/${name}.webp`}
@@ -38,7 +39,7 @@ export function Thiing({ name, className = "size-24" }) {
       aria-hidden="true"
       width="160"
       height="160"
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
       decoding="async"
       className={`object-contain select-none ${className}`}
       draggable="false"
@@ -67,7 +68,7 @@ export function Footer() {
           <a
             href="https://www.instagram.com/lunik.labs/"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center font-semibold text-ink-700 underline decoration-ink-900/20 underline-offset-4 hover:text-berry-600 hover:decoration-berry-600"
           >
             @lunik.labs
@@ -78,7 +79,7 @@ export function Footer() {
           <a
             href="https://www.thiings.co/things"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center underline decoration-ink-900/20 underline-offset-4 hover:text-berry-600"
           >
             Thiings

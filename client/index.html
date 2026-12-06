@@ -4,18 +4,57 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fff5e9" />
+    <title>Lbook — sua estante de leituras</title>
     <meta
       name="description"
-      content="Lbook: uma estante para registrar, avaliar e revisitar suas leituras."
+      content="Lbook é um caderno de leituras: registre o que você tem, quer, lê e já leu, dê notas ao enredo, aos personagens, à edição e ao final, e escreva o que ficou."
     />
-    <title>Lbook — sua estante de leituras</title>
+    <link rel="canonical" href="https://lbook-woad.vercel.app/" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Lbook" />
+    <meta property="og:url" content="https://lbook-woad.vercel.app/" />
+    <meta property="og:title" content="Lbook — sua estante de leituras" />
+    <meta
+      property="og:description"
+      content="Um caderno para tudo o que você tem, quer, lê e já leu. Catalogue leituras, dê notas e escreva o que ficou."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Lbook — sua estante de leituras" />
+    <meta
+      name="twitter:description"
+      content="Um caderno para tudo o que você tem, quer, lê e já leu. Catalogue leituras, dê notas e escreva o que ficou."
+    />
+
     <link rel="icon" type="image/svg+xml" href="/lbook-icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Zilla+Slab:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+      rel="preload"
+      href="/fonts/instrument-sans-400-700-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link
+      rel="preload"
+      href="/fonts/zilla-slab-600-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Lbook",
+        "url": "https://lbook-woad.vercel.app/",
+        "description": "Caderno de leituras para catalogar o que você tem, quer, lê e já leu, com notas e resenhas.",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "pt-BR"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
