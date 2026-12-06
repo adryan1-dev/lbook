@@ -1,10 +1,20 @@
 import { labelOfStatus } from "../lib/readings";
 import ReadingCard from "./ReadingCard";
-import { BookPlus, Library, Search } from "./icons";
+import { BookPlus } from "./icons";
+import { buttonClass, Thiing } from "./ui";
+
+const EMPTY_ART = {
+  all: "shelf",
+  quero_comprar: "buy",
+  lendo: "reading",
+  lido: "read",
+  abandonei: "abandoned",
+};
 
 function emptyCopy(statusFilter, hasSearch) {
   if (hasSearch) {
     return {
+      art: "search",
       title: "Nenhum resultado",
       body: "Tente outro título ou autor, ou limpe a busca.",
       cta: null,
@@ -13,13 +23,15 @@ function emptyCopy(statusFilter, hasSearch) {
 
   if (statusFilter === "all") {
     return {
+      art: EMPTY_ART.all,
       title: "Sua biblioteca ainda está vazia",
-      body: "Cadastre o primeiro livro para organizar o catálogo e responder “você tem esse?”.",
+      body: "Cadastre a primeira leitura para organizar o catálogo e responder “você tem esse?”.",
       cta: "Adicionar à estante",
     };
   }
 
   return {
+    art: EMPTY_ART[statusFilter] ?? "shelf",
     title: `Nada em “${labelOfStatus(statusFilter)}”`,
     body: "Mude o status de uma leitura ou adicione um novo item à estante.",
     cta: "Adicionar à estante",
@@ -38,21 +50,19 @@ function Shelf({
     const copy = emptyCopy(statusFilter, hasSearch);
 
     return (
-      <div className="rounded-3xl border border-dashed border-mist-300 bg-white/60 px-6 py-16 text-center">
-        {hasSearch ? (
-          <Search className="mx-auto size-8 text-ink-400" />
-        ) : (
-          <Library className="mx-auto size-8 text-ink-400" />
-        )}
-        <p className="mt-4 font-display text-lg font-semibold text-ink-900">
+      <div className="lb-panel flex flex-col items-center px-6 py-14 text-center">
+        <Thiing name={copy.art} className="size-28 drop-shadow-[0_14px_14px_rgb(28_42_66/14%)]" />
+        <p className="mt-5 font-display text-2xl font-semibold text-ink-900">
           {copy.title}
         </p>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-ink-500">{copy.body}</p>
+        <p className="mx-auto mt-2 max-w-sm text-[0.9375rem] text-ink-500">
+          {copy.body}
+        </p>
         {copy.cta ? (
           <button
             type="button"
             onClick={onNewReading}
-            className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-mist-700 px-5 py-2.5 text-sm font-semibold text-white transition duration-150 ease-out hover:bg-mist-600 active:scale-97"
+            className={`${buttonClass.primary} mt-7`}
           >
             <BookPlus className="size-4" />
             {copy.cta}
@@ -63,9 +73,13 @@ function Shelf({
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 xl:grid-cols-5">
+    <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4 xl:grid-cols-5">
       {readings.map((reading, index) => (
-        <li key={reading.id} className="lb-shelf-item">
+        <li
+          key={reading.id}
+          className="lb-shelf-item lb-rise"
+          style={{ "--i": Math.min(index, 12) }}
+        >
           <ReadingCard
             reading={reading}
             showStatusBadge={showStatusBadge}

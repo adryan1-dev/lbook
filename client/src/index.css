@@ -2,40 +2,52 @@
 
 @theme {
   --font-sans:
-    "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Slab da família do wordmark: títulos, números e a voz do caderno. */
+  --font-display: "Zilla Slab", Rockwell, Georgia, serif;
 
-  /* Azul bebê: o chão da estante e as superfícies calmas. */
-  --color-mist-50: #f7fbff;
-  --color-mist-100: #eaf2fc;
-  --color-mist-200: #d8e7f8;
-  --color-mist-300: #bcd4f0;
-  --color-mist-400: #93b6e2;
-  --color-mist-500: #6d95cd;
-  --color-mist-600: #4f77b4;
-  --color-mist-700: #3d5e91;
+  /* Papel: o creme do logo. É o chão de toda tela. */
+  --color-paper-50: #fff5e9;
+  --color-paper-100: #fbecd9;
+  --color-paper-200: #efdcc3;
+  --color-paper-300: #e2c9a8;
 
-  /* Rosa bebê: calor e destaque, nunca ação. */
-  --color-blush-50: #fff7fa;
-  --color-blush-100: #fdeaf1;
-  --color-blush-200: #fad6e3;
-  --color-blush-300: #f5b9ce;
-  --color-blush-400: #e991ae;
-  --color-blush-600: #b85578;
+  /* Areia: a terceira lombada. Superfícies secundárias e capas sem foto. */
+  --color-sand-50: #fdf0de;
+  --color-sand-100: #f9e5cb;
+  --color-sand-200: #f4d7b4;
+  --color-sand-300: #e9c294;
 
-  --color-ink-900: #26334a;
-  --color-ink-700: #44506a;
-  --color-ink-500: #5c6a83;
-  --color-ink-400: #8592a8;
+  /* Navy: a prateleira e o "L". Tinta do texto e ação primária. */
+  --color-navy-300: #8fa3c4;
+  --color-navy-400: #5f7aa5;
+  --color-navy-500: #47679a;
+  --color-navy-600: #395784;
+  --color-navy-700: #2c4468;
 
-  /* Âmbar das notas e vermelho das ações destrutivas. */
-  --color-sun-400: #f0b950;
-  --color-sun-500: #d99a2b;
-  --color-berry-500: #c9485a;
-  --color-berry-600: #ad3a4b;
+  --color-ink-900: #1c2a42;
+  --color-ink-700: #33486b;
+  --color-ink-500: #536583;
+  --color-ink-400: #7d8aa1;
 
-  --shadow-cover: 0 10px 22px -12px rgb(61 94 145 / 45%);
-  --shadow-panel: 0 24px 60px -20px rgb(38 51 74 / 35%);
+  /* Berry: o "book". Seleção, aba ativa, destaques. */
+  --color-berry-500: #c4466d;
+  --color-berry-600: #b63860;
+  --color-berry-700: #962b4e;
+
+  /* Coral: o fitilho. Só em detalhe, nunca em texto pequeno. */
+  --color-coral-400: #fa666e;
+
+  --color-sun-400: #e9a23b;
+  --color-sun-500: #c98520;
+  --color-danger-500: #b3332f;
+  --color-danger-600: #962824;
+
+  --radius-book: 8px;
+
+  --shadow-cover:
+    0 1px 1px rgb(28 42 66 / 12%), 0 12px 24px -14px rgb(28 42 66 / 55%);
+  --shadow-panel: 0 28px 70px -28px rgb(28 42 66 / 45%);
 
   --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
 
@@ -78,28 +90,31 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: var(--color-mist-50);
-    /* Duas manchas de luz: rosa entrando pela esquerda, azul pela direita. */
-    background-image:
-      radial-gradient(
-        90% 55% at 12% 0%,
-        rgb(253 234 241 / 90%),
-        transparent 62%
-      ),
-      radial-gradient(
-        85% 55% at 96% 6%,
-        rgb(216 231 248 / 95%),
-        transparent 58%
-      );
-    background-attachment: fixed;
+    background-color: var(--color-paper-50);
+    /* Grão de papel: ruído estático, sem animação, quase invisível. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .16 0 0 0 0 .26 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     color: var(--color-ink-900);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-sand-200);
+    color: var(--color-ink-900);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-mist-600);
+    outline: 2px solid var(--color-berry-600);
     outline-offset: 2px;
+  }
+
+  .font-display {
+    font-feature-settings: "kern", "liga";
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
   }
 
   button,
@@ -146,7 +161,7 @@
   }
 
   .lb-dialog::backdrop {
-    background-color: rgb(38 51 74 / 42%);
+    background-color: rgb(28 42 66 / 48%);
   }
 
   .lb-dialog[open]::backdrop {
@@ -161,6 +176,45 @@
   .lb-shelf-item {
     content-visibility: auto;
     contain-intrinsic-size: auto 340px;
+  }
+
+  /* A grade sobe item a item, só na chegada. */
+  .lb-rise {
+    animation: rise-in 520ms var(--ease-out-quart) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  /* A capa inclina como um livro puxado da estante (só com ponteiro fino). */
+  .lb-cover {
+    transform-origin: left center;
+    transition:
+      transform 380ms var(--ease-out-quart),
+      box-shadow 380ms var(--ease-out-quart);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .group:hover .lb-cover {
+      transform: translateY(-4px) rotateY(-9deg);
+      box-shadow:
+        0 1px 1px rgb(28 42 66 / 12%),
+        14px 22px 28px -16px rgb(28 42 66 / 60%);
+    }
+  }
+
+  /* O fitilho do logo: marca a Leitura que está aberta (Lendo). */
+  .lb-ribbon {
+    width: 14px;
+    height: 26px;
+    background: var(--color-coral-400);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+    filter: drop-shadow(0 2px 2px rgb(28 42 66 / 25%));
   }
 
   /* A lombada: sombra vertical na borda esquerda da capa. */
@@ -203,9 +257,9 @@
     width: 22px;
     height: 22px;
     padding: 0;
-    border: 2px solid white;
+    border: 2px solid var(--color-paper-50);
     border-radius: 999px;
-    background: var(--color-mist-700);
+    background: var(--color-navy-600);
     box-shadow: var(--shadow-cover);
     cursor: pointer;
   }
@@ -221,25 +275,30 @@
     justify-content: center;
     padding: 0 0.25rem;
     border-radius: 999px;
-    background: var(--color-blush-600);
+    background: var(--color-berry-600);
     color: white;
     font-size: 0.6875rem;
     font-weight: 600;
   }
 
   .lbook-map-popup .maplibregl-popup-content {
+    background: var(--color-paper-50);
     padding: 0.75rem 0.85rem;
-    border: 1px solid var(--color-mist-200);
-    border-radius: 1.25rem;
+    border: 1px solid var(--color-paper-200);
+    border-radius: var(--radius-book);
     box-shadow: var(--shadow-panel);
   }
 
   .lbook-map-popup .maplibregl-popup-tip {
-    border-top-color: white;
+    border-top-color: var(--color-paper-50);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lb-rise {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after,
@@ -249,4 +308,17 @@
     transition-duration: 0.01ms;
     scroll-behavior: auto;
   }
+}
+
+/* Fora de @layer: o CSS do MapLibre não usa camadas e venceria qualquer regra
+   dentro de uma. */
+.lbook-map-popup .maplibregl-popup-content {
+  background: var(--color-paper-50);
+  border: 1px solid rgb(28 42 66 / 10%);
+  border-radius: var(--radius-book);
+  box-shadow: var(--shadow-panel);
+}
+
+.lbook-map-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--color-paper-50);
 }

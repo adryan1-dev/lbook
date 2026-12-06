@@ -1,9 +1,7 @@
 import { useId, useState } from "react";
 import { useAuth } from "../lib/auth";
 import { LogOut } from "./icons";
-
-const fieldClassName =
-  "w-full rounded-xl border border-mist-200 bg-mist-50 px-3 py-2.5 text-ink-900 transition duration-150 ease-out placeholder:text-ink-400 focus:border-mist-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-mist-400/35";
+import { buttonClass, fieldClass as fieldClassName, Logo, Thiing } from "./ui";
 
 function ChooseUsernameScreen() {
   const titleId = useId();
@@ -27,11 +25,10 @@ function ChooseUsernameScreen() {
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-mist-200 bg-white p-6 shadow-panel sm:p-8">
-        <p className="font-display text-xs font-semibold tracking-[0.22em] text-blush-600 uppercase">
-          Lbook
-        </p>
-        <h1 id={titleId} className="mt-2 font-display text-2xl font-semibold text-ink-900">
+      <Logo className="mb-8 h-10 w-auto" />
+      <div className="lb-panel w-full max-w-md rounded-xl border border-ink-900/10 bg-paper-50 p-6 text-center shadow-panel sm:p-8 sm:text-left">
+        <Thiing name="stand" className="mx-auto size-20 sm:mx-0" />
+        <h1 id={titleId} className="mt-4 font-display text-3xl font-semibold text-ink-900">
           Escolha um nome de usuário
         </h1>
         <p className="mt-2 text-sm text-ink-500">
@@ -42,8 +39,8 @@ function ChooseUsernameScreen() {
           aria-labelledby={titleId}
           className="mt-6 flex flex-col gap-4"
         >
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-ink-700">
+          <label className="flex flex-col gap-1.5 text-left">
+            <span className="text-sm font-semibold text-ink-900">
               Nome de usuário
             </span>
             <input
@@ -60,14 +57,14 @@ function ChooseUsernameScreen() {
             />
           </label>
           {error ? (
-            <p role="alert" className="rounded-xl bg-berry-500/10 px-4 py-3 text-sm text-berry-600">
+            <p role="alert" className="rounded-lg border border-danger-500/25 bg-danger-500/8 px-4 py-3 text-left text-sm text-danger-600">
               {error}
             </p>
           ) : null}
           <button
             type="submit"
             disabled={busy}
-            className="rounded-full bg-mist-700 px-5 py-2.5 text-sm font-semibold text-white transition duration-150 ease-out hover:bg-mist-600 active:scale-97 disabled:opacity-60"
+            className={buttonClass.primary}
           >
             {busy ? "Salvando…" : "Salvar e abrir a estante"}
           </button>
@@ -75,7 +72,7 @@ function ChooseUsernameScreen() {
         <button
           type="button"
           onClick={() => signOut()}
-          className="mt-4 inline-flex w-full items-center justify-center gap-1.5 text-sm font-semibold text-mist-700 hover:text-mist-600"
+          className={`${buttonClass.ghost} mt-2 w-full`}
         >
           <LogOut className="size-4" />
           Sair

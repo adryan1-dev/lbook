@@ -32,6 +32,7 @@ import SharePage from "./components/SharePage";
 import Shelf from "./components/Shelf";
 import StatusTabs from "./components/StatusTabs";
 import { Refresh } from "./components/icons";
+import { buttonClass, Footer } from "./components/ui";
 
 const MapView = lazy(() => import("./components/MapView"));
 
@@ -193,7 +194,7 @@ function App() {
   if (usesSupabase) {
     if (authLoading) {
       return (
-        <div className="flex min-h-dvh items-center justify-center text-sm text-ink-500">
+        <div className="flex min-h-dvh items-center justify-center font-display text-lg italic text-ink-500">
           Abrindo…
         </div>
       );
@@ -212,7 +213,7 @@ function App() {
     <div className="min-h-dvh">
       <a
         href="#estante"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:m-3 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-panel"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:m-3 focus:rounded-lg focus:bg-paper-50 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-900 focus:shadow-panel"
       >
         Pular para a estante
       </a>
@@ -230,7 +231,7 @@ function App() {
 
       <main
         id="estante"
-        className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8"
+        className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10"
       >
         <p role="status" className="sr-only">
           {feedback}
@@ -239,18 +240,18 @@ function App() {
         {feedback && view !== "listas" ? (
           <p
             aria-hidden="true"
-            className="mb-6 rounded-2xl border border-blush-200 bg-blush-100 px-4 py-3 text-sm text-ink-700"
+            className="lb-panel mb-6 rounded-lg border border-sand-300 bg-sand-100 px-4 py-3 text-sm text-ink-700"
           >
             {feedback}
           </p>
         ) : null}
 
         {loading ? (
-          <p className="py-16 text-center text-sm text-ink-500">
+          <p className="py-16 text-center font-display text-lg italic text-ink-500">
             Abrindo sua estante…
           </p>
         ) : loadError ? (
-          <div className="rounded-3xl border border-berry-500/30 bg-berry-500/8 px-6 py-10 text-center">
+          <div className="border-y border-danger-500/25 px-6 py-12 text-center">
             <p className="font-display text-lg font-semibold text-ink-900">
               A estante não carregou
             </p>
@@ -263,7 +264,7 @@ function App() {
             <button
               type="button"
               onClick={loadShelf}
-              className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-ink-400/50 px-5 py-2.5 text-sm font-semibold text-ink-700 transition duration-150 ease-out hover:bg-white"
+              className={`${buttonClass.secondary} mt-6`}
             >
               <Refresh className="size-4" />
               Tentar de novo
@@ -272,7 +273,7 @@ function App() {
         ) : view === "mapa" ? (
           <Suspense
             fallback={
-              <p className="py-16 text-center text-sm text-ink-500">
+              <p className="py-16 text-center font-display text-lg italic text-ink-500">
                 Abrindo o mapa…
               </p>
             }
@@ -304,16 +305,18 @@ function App() {
             }}
           />
         ) : (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-8">
             {readings.length > 0 ? (
-              <>
-                <SearchBar value={searchQuery} onChange={setSearchQuery} />
+              <div className="flex flex-col-reverse gap-3 border-b border-ink-900/10 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
                 <StatusTabs
                   active={statusFilter}
                   counts={statusCounts}
                   onChange={setStatusFilter}
                 />
-              </>
+                <div className="sm:pb-1">
+                  <SearchBar value={searchQuery} onChange={setSearchQuery} />
+                </div>
+              </div>
             ) : null}
 
             <Shelf
@@ -327,6 +330,8 @@ function App() {
           </div>
         )}
       </main>
+
+      <Footer />
 
       {selectedReading ? (
         <ReadingDetailModal
