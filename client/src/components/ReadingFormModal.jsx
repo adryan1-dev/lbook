@@ -8,6 +8,7 @@ import {
   progressPercent,
   statusAllowsRatings,
   statusShowsProgress,
+  todayIso,
 } from "../lib/readings";
 import { COUNTRIES } from "../lib/countries";
 import ConfirmDialog from "./ConfirmDialog";
@@ -39,6 +40,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
   const [originCountry, setOriginCountry] = useState(
     reading?.originCountry ?? "",
   );
+  const [finishedAt, setFinishedAt] = useState(reading?.finishedAt ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
@@ -60,6 +62,7 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
     Number(currentPage) !== (reading?.currentPage ?? 0) ||
     Number(totalPages) !== (reading?.totalPages ?? 0) ||
     originCountry !== (reading?.originCountry ?? "") ||
+    finishedAt !== (reading?.finishedAt ?? "") ||
     cover !== null ||
     RATING_CATEGORIES.some((category) => {
       return ratings[category.key] !== (reading?.ratings?.[category.key] ?? 0);
@@ -103,6 +106,10 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
     payload.append("review", review.trim());
     payload.append("status", status);
     payload.append("origin_country", originCountry);
+    payload.append(
+      "finished_at",
+      status === "lido" ? finishedAt : (reading?.finishedAt ?? ""),
+    );
     payload.append("current_page", parsedCurrent);
     payload.append("total_pages", parsedTotal);
     for (const category of RATING_CATEGORIES) {
@@ -175,7 +182,13 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
             <select
               name="status"
               value={status}
-              onChange={(event) => setStatus(event.target.value)}
+              onChange={(event) => {
+                const nextStatus = event.target.value;
+                setStatus(nextStatus);
+                if (nextStatus === "lido" && !finishedAt) {
+                  setFinishedAt(todayIso());
+                }
+              }}
               className={fieldClassName}
             >
               {READING_STATUSES.map((item) => (
@@ -185,6 +198,25 @@ function ReadingFormModal({ reading, onSubmit, onClose }) {
               ))}
             </select>
           </label>
+
+          {status === "lido" ? (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold text-ink-700">
+                Terminei em
+              </span>
+              <input
+                type="date"
+                name="finished_at"
+                value={finishedAt}
+                max={todayIso()}
+                onChange={(event) => setFinishedAt(event.target.value)}
+                className={fieldClassName}
+              />
+              <span className="text-xs text-ink-500">
+                A aba Lido segue esta data, da primeira leitura à última.
+              </span>
+            </label>
+          ) : null}
 
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold text-ink-700">

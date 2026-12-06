@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { countByStatus, filterByStatus } from "./readings";
+import {
+  countByStatus,
+  filterByStatus,
+  normalizeFinishedAt,
+  sortForShelf,
+} from "./readings";
 
 function reading(overrides) {
   return {
@@ -47,5 +52,43 @@ describe("countByStatus", () => {
     expect(counts.quero_comprar).toBe(2);
     expect(counts.biblioteca).toBe(1);
     expect(counts.lido).toBe(1);
+  });
+});
+
+describe("sortForShelf", () => {
+  const readings = [
+    reading({ id: 1, status: "lido", title: "Sem data antigo" }),
+    reading({ id: 2, status: "lido", title: "Março", finishedAt: "2026-03-10" }),
+    reading({ id: 3, status: "lido", title: "Janeiro", finishedAt: "2026-01-05" }),
+    reading({ id: 4, status: "lido", title: "Sem data novo" }),
+    reading({ id: 5, status: "lido", title: "Dezembro", finishedAt: "2025-12-20" }),
+  ];
+
+  it("orders Lido from the first finished to the last, undated at the end", () => {
+    expect(sortForShelf(readings, "lido").map((item) => item.title)).toEqual([
+      "Dezembro",
+      "Janeiro",
+      "Março",
+      "Sem data antigo",
+      "Sem data novo",
+    ]);
+  });
+
+  it("leaves other tabs in the order received", () => {
+    expect(sortForShelf(readings, "all")).toBe(readings);
+  });
+});
+
+describe("normalizeFinishedAt", () => {
+  it("keeps valid ISO dates and drops the rest", () => {
+    expect(normalizeFinishedAt("2026-03-10")).toBe("2026-03-10");
+    expect(normalizeFinishedAt("2026-03-10T00:00:00.000Z")).toBe("2026-03-10");
+    expect(normalizeFinishedAt("")).toBeNull();
+    expect(normalizeFinishedAt(null)).toBeNull();
+    expect(normalizeFinishedAt("10/03/2026")).toBeNull();
+  });
+
+  it("reads a local Date as its calendar day", () => {
+    expect(normalizeFinishedAt(new Date(2026, 2, 10))).toBe("2026-03-10");
   });
 });

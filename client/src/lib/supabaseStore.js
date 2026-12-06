@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 import { normalizeCountryCode } from "./countries";
-import { toReading } from "./readings";
+import { normalizeFinishedAt, toReading } from "./readings";
 
 const ALLOWED_STATUSES = [
   "quero_comprar",
@@ -137,7 +137,7 @@ export async function listReadings() {
   const { data, error } = await supabase
     .from("books")
     .select(
-      "id, title, author, image_url, story, characters, edition, final_score, review, final_rating, status, current_page, total_pages, origin_country, created_at",
+      "id, title, author, image_url, story, characters, edition, final_score, review, final_rating, status, current_page, total_pages, origin_country, finished_at, created_at",
     )
     .order("id", { ascending: false });
 
@@ -192,6 +192,7 @@ export async function createReading(formData) {
       current_page: pages.currentPage,
       total_pages: pages.totalPages,
       origin_country: normalizeCountryCode(fields.origin_country),
+      finished_at: normalizeFinishedAt(fields.finished_at),
     })
     .select()
     .single();
@@ -256,6 +257,7 @@ export async function updateReading(id, formData) {
       total_pages: pages.totalPages,
       image_url: imageUrl,
       origin_country: normalizeCountryCode(fields.origin_country),
+      finished_at: normalizeFinishedAt(fields.finished_at),
     })
     .eq("id", id)
     .select()

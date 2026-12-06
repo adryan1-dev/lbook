@@ -16,6 +16,8 @@ import {
   filterBySearch,
   filterByStatus,
   labelOfStatus,
+  sortForShelf,
+  todayIso,
 } from "./lib/readings";
 import { parsePath, pathForView } from "./lib/routes";
 import AuthScreen from "./components/AuthScreen";
@@ -59,7 +61,10 @@ function App() {
   const statusCounts = countByStatus(readings);
   const hasSearch = Boolean(searchQuery.trim());
   const byStatus = filterByStatus(readings, statusFilter);
-  const visibleReadings = filterBySearch(byStatus, searchQuery);
+  const visibleReadings = sortForShelf(
+    filterBySearch(byStatus, searchQuery),
+    statusFilter,
+  );
 
   const go = useCallback((name) => {
     const path = pathForView(name);
@@ -139,7 +144,11 @@ function App() {
   const handleStatusChange = async (reading, nextStatus) => {
     await updateReading(
       reading.id,
-      readingToFormData(reading, { status: nextStatus }),
+      readingToFormData(reading, {
+        status: nextStatus,
+        finishedAt:
+          nextStatus === "lido" && !reading.finishedAt ? todayIso() : undefined,
+      }),
     );
     setFeedback(
       `“${reading.title}” agora está em ${labelOfStatus(nextStatus)}.`,

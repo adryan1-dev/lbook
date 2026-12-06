@@ -70,6 +70,9 @@ async function initDatabase() {
   await pool.query(
     `ALTER TABLE books ADD COLUMN IF NOT EXISTS origin_country VARCHAR(2)`,
   );
+  await pool.query(
+    `ALTER TABLE books ADD COLUMN IF NOT EXISTS finished_at DATE`,
+  );
 
   console.log("Tabela books pronta.");
   await pool.end();

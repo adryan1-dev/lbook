@@ -3,6 +3,7 @@ import {
   RATING_CATEGORIES,
   READING_STATUSES,
   averageOf,
+  formatFinishedAt,
   statusAllowsRatings,
   statusShowsProgress,
 } from "../lib/readings";
@@ -80,6 +81,14 @@ function ReadingDetailModal({
             {reading.title}
           </h2>
           <p className="mt-1 text-sm text-ink-500">{reading.author}</p>
+          {reading.status === "lido" && reading.finishedAt ? (
+            <p className="mt-1 text-sm text-ink-500">
+              Terminei em{" "}
+              <time dateTime={reading.finishedAt}>
+                {formatFinishedAt(reading.finishedAt)}
+              </time>
+            </p>
+          ) : null}
         </div>
 
         <button
